@@ -1,0 +1,16 @@
+# Secrets & lokale Umgebungsdateien niemals committen
+.env
+*.env
+!.env.example
+
+# Backups, Archive & temporäre Dateien
+*.bak
+*.bak.*
+*.tar.gz
+*.tar.zst
+*.vma.zst
+*.sql
+*.sql.gz
+
+# macOS
+.DS_Store

@@ -1,0 +1,8 @@
+# /etc/fstab Mounts auf dem Proxmox-Host (pve)
+# Backup vor Änderungen: cp -a /etc/fstab /etc/fstab.bak.$(date +%Y%m%d-%H%M%S)
+
+# 5 TB USB-Festplatte (Seagate BUP Portable, ext4, Label: usb5tb) - Jellyfin Medien (/mnt/usb5tb/jellyfin)
+UUID=67f25a8c-6d24-4757-9ed5-155f15ab18ea /mnt/usb5tb ext4 defaults,nofail,noatime,x-systemd.device-timeout=10 0 2
+
+# 1 TB M.2 NVMe (Phase 2 - nach Einbau UUID mit `blkid` ermitteln)
+# UUID=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX /mnt/pve/data-1tb ext4 defaults,noatime 0 2

@@ -1,0 +1,89 @@
+# Changelog – Homelab Proxmox Migration (`pve`)
+
+Alle relevanten Infrastruktur-, Konfigurations-, Container- und Dokumentationsänderungen in umgekehrt chronologischer Reihenfolge.
+
+---
+
+## 2026-12-05
+
+### Verifiziert & Dokumentation
+- **Stabilitätstest Austauschgerät (`pve1`) bestanden:** `20 Std. 49 Min.` durchgehend stabil ohne einen einzigen ungeplanten Neustart (`0` `rasdaemon`-Fehler, CPU `30–35 °C`, 5-TB-USB sauber im `SLEEP mode`). Incident #001 in [`docs/incident-history.md`](./docs/incident-history.md) abgeschlossen.
+- **Dokumentation abgeglichen:** [`CONTEXT.md`](./CONTEXT.md) (`pve1`, `LXC 108` in Phase 1) und [`checkliste.md`](./checkliste.md) auf den finalen Stand gebracht.
+
+---
+
+## 2026-12-04
+
+### Wiederherstellung auf Austauschgerät (`pve1` / `192.168.178.2`)
+- **Basis-Setup (`pve1`):** `pve-no-subscription`-Repo + `non-free-firmware` aktiviert, Proxmox VE von `8.3.0` auf **`8.4.21`** aktualisiert (`Kernel 6.8.12-43-pve` + `intel-microcode` bereit für Neustart), `rasdaemon`, `lm-sensors` und 30-Sekunden-Health-Logger (`pve-health-logger.service`) eingerichtet.
+- **5-TB-USB-Platte:** Per UUID (`67f25a8c-6d24-4757-9ed5-155f15ab18ea`) dauerhaft unter `/mnt/usb5tb` in `/etc/fstab` gemountet (alle Medien unter `jellyfin/` und `audiobookshelf/` inkl. UID `100000:100000` unversehrt).
+- **Vollständiger Restore aus Mac-Backups (`~5,8 GB`, `111 MB/s`):**
+  - **VM 103** (`homeassistant`, `192.168.178.3`) auf `local-lvm` wiederhergestellt & gestartet (`onboot=1`).
+  - **LXC 106** (`jellyfin`, `192.168.178.6`) wiederhergestellt, USB-Bind-Mount (`backup=0`) & Intel-iGPU (`/dev/dri/renderD128` GID `104`, `card1` GID `44`) gesetzt, gestartet und per `vainfo` (Intel iHD / VA-API 1.24) + `HTTP 200` verifiziert.
+  - **LXC 108** (`audiobookshelf`, `192.168.178.8`) wiederhergestellt, USB-Bind-Mount (`backup=0`) gesetzt, gestartet und per `HTTP 200` verifiziert.
+- **Aufräumen & Updates:** Temporäre `vzdump`-Archive auf `pve1` entfernt, Neustart auf Kernel `6.8.12-43-pve` + Microcode `0xfa` verifiziert, alle offenen Debian-Pakete (`66` in LXC 106, `64` in LXC 108) sowie Docker-Images (`jellyfin`, `audiobookshelf`) auf den neuesten Stand gebracht (`0` offene Updates, `HTTP 200`); 24-Stunden-Stabilitätstest des Austauschgeräts läuft.
+
+---
+
+## 2026-12-02
+
+### Hinzugefügt
+- **Datenlöschung vor Rückversand (`pve`, `11:13` Uhr):** `VM 103`, `LXC 106` & `LXC 108` inkl. aller LVM-Volumes (`--purge`) gelöscht, SSH-`authorized_keys`, Dumps, Templates, Health- & Journal-Logs entfernt, `fstrim -av` (`63 GiB` getrimmt) ausgeführt und Gerät sauber heruntergefahren (`poweroff`).
+- **Austausch-Backup abgeschlossen & verifiziert (`11:01`–`11:09` Uhr):** Alle 4 Backups (`host-config.tar.gz`, `LXC 108` `797 MB`, `LXC 106` `2,6 GB`, `VM 103` `2,4 GB` – gesamt `~5,8 GB`) erfolgreich auf den Mac nach `/Users/markusschweitzer/Backups/proxmox-austausch-2026-12-02/` gesichert und alle 4 SHA256-Prüfsummen mit `OK` verifiziert. Neuaufbau-Anleitung in [`docs/austausch-backup-plan.md`](./docs/austausch-backup-plan.md) finalisiert.
+- **Austausch-Backup-Plan, Skript & Agent:** [`docs/austausch-backup-plan.md`](./docs/austausch-backup-plan.md), selbst-fortsetzendes Terminal-Skript [`scripts/austausch-backup.sh`](./scripts/austausch-backup.sh) (automatisches Warten bei Reboots + SHA256-Prüfung) sowie Subagent `proxmox-backup-agent` vorbereitet.
+
+### Geändert & Diagnose
+- **USB-Ausschluss-Test (`pve`, `08:00`–`09:54` Uhr):** Nach 103 ungeplanten Hard-Resets über Nacht (`00:33`–`07:50`, dokumentiert in [`docs/incident-history.md`](./docs/incident-history.md)) `LXC 106` (`jellyfin`) & `LXC 108` (`audiobookshelf`) gestoppt, Autostart vorübergehend deaktiviert (`onboot=0`), `/mnt/usb5tb` sauber ausgehängt (`umount`) und 5-TB-USB-Platte sowie Monitor physisch entfernt. **Ergebnis (`09:54`):** Auch komplett ohne USB-Platte/Docker-LXCs bei `34 °C` erneut mehrere 0–19-Sekunden-Boot-Resets (`09:28`–`09:37`) → **Hardware-Defekt am HP EliteDesk 800 G5 Mini / Netzteil `L39752-001` eindeutig bestätigt (Reklamation / Umtausch empfohlen).**
+
+---
+
+## 2026-12-01
+
+### Hinzugefügt
+- **LXC 108 – Audiobookshelf (`192.168.178.8`):**
+  - Unprivileged Debian-12-LXC (`2` Cores, `768 MB` RAM, `512 MB` Swap, `8 GB` Disk auf `local-lvm`, `nesting=1,keyctl=1`, `onboot=1`) angelegt.
+  - Eigenes Verzeichnis `/mnt/usb5tb/audiobookshelf/{hoerbuecher,podcasts}` auf der 5-TB-USB-Platte angelegt und mit `backup=0` (`mp0`) eingebunden.
+  - Docker + Docker Compose installiert, `ghcr.io/advplyr/audiobookshelf:latest` auf Port `13378` deployed und in [`compose/audiobookshelf/docker-compose.yml`](./compose/audiobookshelf/docker-compose.yml) gesichert.
+  - macOS-optimierte Samba-Freigabe `smb://192.168.178.8/audiobookshelf` (User `markus`, `vfs_fruit`, `.DS_Store`-Veto) eingerichtet.
+  - Handbuch [`docs/06-audiobookshelf.md`](./docs/06-audiobookshelf.md) (inkl. Backup-Platzhalter & Recovery) erstellt.
+- **Host-Überwachung & Diagnose (`pve`):**
+  - `rasdaemon` installiert & aktiviert (persistentes Logging von RAM-, CPU-MCE- und PCIe-AER-Fehlern).
+  - `lm-sensors` installiert (Kerntemperaturen, Chipsatz, NVMe).
+  - 30-Sekunden-Health-Logger `pve-health-logger.service` (`/usr/local/sbin/pve-health-logger.sh` → `/var/log/pve-health.log` mit `sync` + 7-Tage-Logrotate in `/etc/logrotate.d/pve-health`) eingerichtet.
+- **macOS Auto-Mount für Proxmox-SMB-Shares (Mac):**
+  - LaunchAgent `de.markus.mount-proxmox-smb` installiert (`~/Library/LaunchAgents/de.markus.mount-proxmox-smb.plist`, Vorlage in [`config/macos/de.markus.mount-proxmox-smb.plist`](./config/macos/de.markus.mount-proxmox-smb.plist)) und Skript unter `~/Library/Scripts/mount-proxmox-smb.sh` abgelegt (Vorlage in [`scripts/mount-proxmox-smb.sh`](./scripts/mount-proxmox-smb.sh)).
+  - Mountet `smb://markus@192.168.178.6/jellyfin` (`/Volumes/jellyfin`) und `smb://markus@192.168.178.8/audiobookshelf` (`/Volumes/audiobookshelf`) per macOS-Schlüsselbund automatisch beim Login (`RunAtLoad`) sowie alle 60 Sekunden (`StartInterval`, Auto-Reconnect nach Proxmox-/LXC-Neustart oder Ruhezustand; prüft vorab Port `445` per `nc`).
+  - **Rollback:** `launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/de.markus.mount-proxmox-smb.plist && rm -f ~/Library/LaunchAgents/de.markus.mount-proxmox-smb.plist ~/Library/Scripts/mount-proxmox-smb.sh /tmp/de.markus.mount-proxmox-smb.err.log`
+- **Dokumentation:**
+  - [`docs/incident-history.md`](./docs/incident-history.md) angelegt (Incident #001: 40 ungeplante Hard-Resets analysiert und dokumentiert).
+  - [`CHANGELOG.md`](./CHANGELOG.md) rückwirkend erstellt.
+
+### Geändert & Behoben
+- **Hörbuch-Umzug:** Bestehende Hörbücher (`1,1 GB`, 40 Dateien, `ALIEN - Die kompletten Staffeln 1-3`) verlustfrei von `/mnt/usb5tb/jellyfin/hoerbuecher` nach `/mnt/usb5tb/audiobookshelf/hoerbuecher` verschoben und alten Ordner unter Jellyfin entfernt.
+- **Intel CPU Microcode (`pve`):** `non-free-firmware` aktiviert, `intel-microcode` (`3.20251111.1~deb12u1`) installiert, `initrd` neu gebaut und per sauberem Neustart aktiviert (`0xf8` → `0xfa`).
+- **HP-BIOS Power-Management (`pve`):** Im BIOS (`R21 Ver. 02.21.01`) unter *Power Management Options* `Runtime Power Management` und `Extended Idle Power States` auf **Disabled** gestellt (gegen Idle-Resets unter Linux/Proxmox).
+- **Stabilitäts-Fix & Hardware-Diagnose (`pve`):** `/etc/default/grub` gesichert (`/etc/default/grub.bak.*`), `intel_idle.max_cstate=1 pcie_aspm=off` getestet (17:52 Uhr); nach Hard-Freeze um 19:54 Uhr & erhöhter Idle-Temperatur um 21:34 Uhr wieder sauber auf `quiet` zurückgestellt. BIOS (`R21 Ver. 02.21.01`), Netzteil (`L39752-001` 65 W) & RAM (`2 × 4 GB` Samsung DDR4-2666) dokumentiert; `memtest86+` Pass 1 erfolgreich ohne Fehler (`0 Errors`, `64 °C`) abgeschlossen und GRUB wieder auf Standard (`GRUB_DEFAULT=0`) gesetzt.
+- **USB-Standby-Prüfung (`pve`):** `/etc/smartd.conf` geprüft (`DEVICESCAN -d removable -n standby ...` bereits standardmäßig aktiv); Seagate 5-TB-USB schläft automatisch in `SLEEP mode` ein.
+- **NAS-Aufräumaktion (Mac):** In `/Volumes/Multimedia/HB` 357 Verzeichnisse bereinigt (`(ungekürzt)` aus Ordnernamen entfernt; 2 Namenskonflikte sicher übersprungen).
+- **Doku nachgezogen:** [`CONTEXT.md`](./CONTEXT.md), [`checkliste.md`](./checkliste.md), [`docs/00-proxmox-host.md`](./docs/00-proxmox-host.md) und [`docs/04-jellyfin.md`](./docs/04-jellyfin.md) aktualisiert.
+
+---
+
+## 2026-11-30
+
+### Hinzugefügt
+- **Projekt-Setup:** Projektstruktur unter `proxmox-projekt/` angelegt (`CONTEXT.md`, `checkliste.md`, `compose/`, `config/`, `scripts/`).
+- **5-TB-USB-Festplatte (`pve`):** Seagate `BUP Portable` (`/dev/sda`) mit GPT + `ext4` (`Label: usb5tb`, `-m 0`, `4,6 TB` nutzbar, UUID `67f25a8c-6d24-4757-9ed5-155f15ab18ea`) formatiert, nach `/etc/fstab`-Backup dauerhaft unter `/mnt/usb5tb` (`defaults,nofail,noatime,x-systemd.device-timeout=10`) gemountet und in [`config/proxmox/fstab.example`](./config/proxmox/fstab.example) dokumentiert.
+- **VM 103 – Home Assistant OS (`192.168.178.3`):**
+  - HAOS `18.4` (`haos_ova-18.4.qcow2.xz`) als UEFI-VM (`q35`, `OVMF`, `pre-enrolled-keys=0`, `2` Cores `host`, `2 GB` RAM, `32 GB` Disk auf `local-lvm`, QEMU Guest Agent, `onboot=1`, MAC `BC:24:11:2E:63:1C`) eingerichtet und feste Router-IP `192.168.178.3` übernommen.
+- **LXC 106 – Jellyfin (`192.168.178.6`):**
+  - Debian-12-Template (`debian-12-standard_12.12-1_amd64.tar.zst`) geladen und unprivileged LXC `106` (`2` Cores, `1 GB` RAM, `512 MB` Swap, `16 GB` Disk, `nesting=1,keyctl=1`, `onboot=1`) erstellt.
+  - `/mnt/usb5tb/jellyfin` (`filme/`, `serien/`, `musik/`) mit `backup=0` bind-gemountet.
+  - Intel-iGPU-Passthrough (`/dev/dri/renderD128` GID `104`, `/dev/dri/card1` GID `44`) eingerichtet und im Jellyfin-Container per `vainfo` (Intel iHD / VA-API 1.24) verifiziert.
+  - Docker + Compose installiert, [`compose/jellyfin/docker-compose.yml`](./compose/jellyfin/docker-compose.yml) deployed (Transcode-Cache auf Disk `/opt/stacks/jellyfin/cache`, nicht `/dev/shm`).
+  - macOS-Finder-Samba-Share `smb://192.168.178.6/jellyfin` (User `markus`, `vfs_fruit`, `.DS_Store`-Veto) eingerichtet.
+- **Stack-Handbücher (`docs/`):** Handbücher [`00-proxmox-host.md`](./docs/00-proxmox-host.md) bis [`05-immich.md`](./docs/05-immich.md) inkl. Wartung, Backup-Platzhalter und Recovery-Sektion erstellt.
+
+### Geändert
+- **SSH & Tabby (Mac):** Key `id_ed25519_proxmox` von `~/Downloads/` nach `~/.ssh/` umgezogen, Alias `Host pve` (`192.168.178.2`) in `~/.ssh/config` und Profil `Proxmox (pve)` in Tabby (`config.yaml`) eingetragen.
+- **ID-/IP-Schema vereinheitlicht (`10x` = `.x`):** `pve` `.2`, VM `103` `.3`, LXC `104`–`108` `.4`–`.8` (`raspi5` bleibt kollisionsfrei auf `.11`). Home Assistant hierfür ohne Datenkopie per `lvrename` von `VM 100` auf `VM 103` umgezogen.
