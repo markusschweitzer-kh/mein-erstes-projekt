@@ -56,7 +56,8 @@
 ---
 
 ## 5. Dashboards & Bedienung
-- [ ] **Übersichts-Dashboard** für Smartphone (iPhone Companion App) und ggf. Tablet/Desktop entwerfen
+- [ ] **Wohnungs-Dashboard (Tablet als Interface):** Eigenes, übersichtliches Wand-/Tisch-Tablet-Dashboard entwerfen (z. B. Kiosk-Modus / Fully Kiosk oder Guided Access, Display-Steuerung/Aufwecken, Wetter, Kalender, Müll, Licht/Hue, Sonos, Kameras, Energie/Solar)
+- [ ] **Smartphone-Dashboard** für die iPhone Companion App entwerfen (kompakte Alltags-Steuerung)
 - [ ] **Homelab-/System-Dashboard** im Stil von „prüfe den server“ erstellen (Proxmox `pve1` Uptime/Load/RAM/Swap, `VM 103`, `LXC 106` Jellyfin, `LXC 108` Audiobookshelf, CPU- & NVMe-Temperaturen, Speicher `/` + `/mnt/usb5tb` + `/mnt/pve/data-1tb`, `rasdaemon`-Hardwarestatus)
 
 ---
