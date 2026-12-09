@@ -21,6 +21,9 @@
 - [ ] **Wetter** vervollständigen *(`Met.no` ist bereits aktiv; optional **DWD Unwetterwarnungen** für den lokalen Landkreis ergänzen)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
+- [ ] **Brother MFC-L3740CDW Drucker** integrieren *(entdeckt via `brother` / `ipp` – Tonerstände & Druckzähler)*
+- [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*
+- [ ] **Samsung 55" OLED TV (`GQ55S90DAEXZG`)** integrieren *(entdeckt via `samsungtv` – am TV bestätigen)*
 
 ---
 
@@ -34,6 +37,9 @@
 - [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
 - [ ] **Fernzugriff-Konzept** klären & einrichten *(lokal only, VPN z. B. WireGuard über Fritz!Box, Reverse Proxy oder Nabu Casa)*
 - [ ] **Solaranlage (PV)** integrieren *(Wechselrichter-Hersteller/API klären; Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher ins Energie-Dashboard einbinden – Aufwand `M` bei vorhandener LAN-/Cloud-API, sonst `L`)*
+- [ ] **FRITZ!Box 7590 + 3× FRITZ!Repeater (`1200 AX`, `3000`, `1200`)** integrieren *(entdeckt via `fritz` / `fritzbox` – eigenen HA-Benutzer auf der FRITZ!Box anlegen für Netzwerk-Status, Traffic, Gäste-WLAN & Anwesenheit)*
+- [ ] **Siemens Geschirrspüler (`SN43ES04TE`)** integrieren *(entdeckt via `home_connect` – Home-Connect-Konto / OAuth-App einrichten, z. B. für Fertig-Benachrichtigung)*
+- [ ] **Withings** integrieren *(entdeckt via `withings` – OAuth-Verknüpfung mit Withings-Konto)*
 
 ---
 
