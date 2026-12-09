@@ -102,7 +102,7 @@ pct start 108'
 ```
 
 ### Schritt 7: Funktionstest & 24-Stunden-Stabilitätstest
-- [ ] **Home Assistant:** `http://192.168.178.3:8123` erreichbar *(MAC `BC:24:11:2E:63:1C` blieb erhalten → Fritz!Box vergibt automatisch `.3`)*
+- [ ] **Home Assistant:** `http://homeassistant.local` / `http://192.168.178.3` (Port `80`) erreichbar *(MAC `BC:24:11:2E:63:1C` blieb erhalten → Fritz!Box vergibt automatisch `.3`)*
 - [ ] **Jellyfin:** `http://192.168.178.6:8096` + `smb://192.168.178.6/jellyfin` + `vainfo` (Intel Quick Sync)
 - [ ] **Audiobookshelf:** `http://192.168.178.8:13378` + `smb://192.168.178.8/audiobookshelf`
 - [ ] **Aufräumen:** `/var/lib/vz/dump/vzdump-*.zst` auf `pve` nach erfolgreichem Test wieder löschen

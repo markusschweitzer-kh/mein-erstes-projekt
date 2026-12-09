@@ -3,7 +3,7 @@
 > **Status:** Produktiv / Läuft (Ersteinrichtung im Browser)  
 > **VMID / Name:** `VM 103` (`homeassistant`)  
 > **IP-Adresse:** `192.168.178.3` (feste Zuordnung im Router per MAC)  
-> **Web-UI:** `http://192.168.178.3:8123`
+> **Web-UI (Port 80):** `http://homeassistant.local` oder `http://192.168.178.3` *(Port `80`, nicht `8123`)*
 
 ---
 
@@ -44,6 +44,10 @@ ssh pve 'qm set 103 --memory 4096 && qm reboot 103'
 
 - **Updates:** Home Assistant Core, Supervisor, Operating System und Add-ons werden direkt in der HA-Weboberfläche (*Einstellungen → System → Updates*) eingespielt.
 - **Vor größeren Updates:** In Proxmox optional kurz einen Snapshot erstellen (`qm snapshot 103 pre-update`).
+- **Installierte Add-ons & Proxmox-Monitoring:**
+  - Add-on **`Terminal & SSH`** installiert.
+  - Über den nativen **HA Marketplace** *(seit HA 2026.11 Ersatz für HACS)* das Custom-Repository `https://github.com/dougiteixeira/proxmoxve` installiert und mit Read-Only-Token `hass@pve!homeassistant` verbunden (`Extended`-Schema, Präfix `pve`; überwacht `pve1`, `VM 103`, `LXC 106`, `LXC 108`, `local`, `local-lvm`).
+  - Push-Automation **„Proxmox: Alarm bei Ausfall oder Neustart“** aktiv: benachrichtigt `notify.mobile_app_ms_16pro` bei Ausfall/Wiederherstellung der überwachten Container sowie nach einem `pve1`/HA-Neustart.
 
 ---
 
@@ -92,4 +96,4 @@ ssh pve 'qm config 103 && qm start 103'
 1. Aktuelles HAOS-OVA-Image laden (`https://version.home-assistant.io/stable.json` → `.hassos.ova`).
 2. `VM 103` neu anlegen (`--machine q35 --bios ovmf --efidisk0 local-lvm:1,efitype=4m,pre-enrolled-keys=0 --net0 virtio=BC:24:11:2E:63:1C,bridge=vmbr0 --memory 2048 --cores 2 --agent enabled=1`).
 3. Disk mit `qm importdisk` auf `local-lvm` importieren, als `scsi0` anhängen, starten.
-4. Im HA-Onboarding unter `http://192.168.178.3:8123` direkt **„Aus Backup wiederherstellen“** wählen und das `.tar`-Backup hochladen.
+4. Im HA-Onboarding unter `http://192.168.178.3:8123` direkt **„Aus Backup wiederherstellen“** wählen und das `.tar`-Backup hochladen *(nach dem Restore wieder unter `http://homeassistant.local` bzw. `http://192.168.178.3` auf Port `80` erreichbar)*.

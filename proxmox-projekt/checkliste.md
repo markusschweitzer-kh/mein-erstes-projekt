@@ -16,7 +16,7 @@
 ### 1.1 VM 103 – Home Assistant OS (HAOS) (`192.168.178.3`)
 - [x] VM 103 (`homeassistant`, HAOS `18.4`) angelegt, auf ID `103` umgezogen & gestartet (OVMF/q35, **2 GB RAM**, 2 Cores, 32 GB Disk auf `local-lvm`, MAC `BC:24:11:2E:63:1C`)
 - [x] Feste IP im Router vergeben & übernommen (`192.168.178.3`)
-- [ ] Home Assistant im Browser öffnen (`http://192.168.178.3:8123`) und Grundkonfiguration durchführen
+- [ ] Home Assistant im Browser öffnen (`http://homeassistant.local` / `http://192.168.178.3`) und Grundkonfiguration durchführen
 
 ### 1.2 LXC 104 – Pi-hole (`192.168.178.4`)
 - [ ] LXC 104 (Debian, **512 MB RAM**, 8 GB Disk auf `local-lvm`, feste IP `192.168.178.4`) anlegen

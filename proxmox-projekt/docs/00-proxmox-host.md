@@ -61,7 +61,10 @@
 - **`intel-microcode`** (`3.20251111.1~deb12u1` via `non-free-firmware`) – aktiv (`0xfa`).
 - **`rasdaemon`** – protokolliert CPU-, RAM- (EDAC) und PCIe-AER-Hardwarefehler dauerhaft in SQLite.
 - **`lm-sensors`** – Temperaturen für alle 6 CPU-Kerne, Chipsatz und NVMe.
-- **`pve-health-logger.service`** (`/usr/local/sbin/pve-health-logger.sh`) – schreibt alle 30 Sek. Load, RAM, Swap, CPU-Temp, USB-Mount & Top-Prozess mit `sync` nach `/var/log/pve-health.log` (7 Tage Logrotate in `/etc/logrotate.d/pve-health`).
+- **`pve-health-logger.service`** (`/usr/local/sbin/pve-health-logger.sh`, Vorlage in [`scripts/pve-health-logger.sh`](../scripts/pve-health-logger.sh)) – schreibt alle 30 Sek. Host-Metriken (Load, RAM, Swap, CPU-Temp, USB-Mount, Top-Prozess) sowie Status/RAM/HTTP von **VM 103 (`homeassistant`)** und RAM/Swap von **LXC 106 (`jellyfin`)** & **LXC 108 (`audiobookshelf`)** mit `sync` nach `/var/log/pve-health.log` (7 Tage Logrotate in `/etc/logrotate.d/pve-health`).
+- **Home-Assistant-API-Monitoring:** Read-Only-Benutzer `hass@pve` (Rolle `PVEAuditor` auf `/`) mit API-Token `hass@pve!homeassistant` (Secret im Passwortmanager / in HA hinterlegt, nicht im Repo) – angebunden in `VM 103` über `dougiteixeira/proxmoxve` inkl. iPhone-Push-Alarm (`notify.mobile_app_ms_16pro`).
+- **Beszel Agent (`beszel-agent.service`):** `v0.21.2` auf Port `45876` (dedizierter System-User `beszel`), sendet Live- & Verlaufs-Metriken (CPU, RAM, NVMe, Temp, Netzwerk, Journal) an den **Beszel Hub** auf dem Mac mini (`http://192.168.178.116:8090`, LaunchAgent `de.homelab.beszel`) inkl. `ntfy`-Ausfall-Alarm.
+- **Externes Uptime-Monitoring (Mac mini):** **Uptime Kuma** (`v2.5.12`, `http://192.168.178.116:3001`, LaunchAgent `de.homelab.uptime-kuma`) prüft unabhängig von `pve1` alle 60 s `pve1:8006`, `VM 103 :80`, `LXC 106 :8096` und `LXC 108 :13378` mit `ntfy`-Push-Alarm aufs iPhone.
 
 ```bash
 # Status aller VMs, LXCs & Storage

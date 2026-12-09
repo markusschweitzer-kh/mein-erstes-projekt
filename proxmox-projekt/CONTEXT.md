@@ -49,10 +49,10 @@ Konsolidierung bestehender Dienste von zwei Raspberry Pis auf einen zentralen Pr
 
 | # | Dienst | Typ | IP | RAM (jetzt 8 GB / nach Upgrade) | Speicher-Zuordnung | Besonderheiten |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Home Assistant (HAOS)** | **VM 103** (OVMF/q35) | `192.168.178.3` | **2 GB** / 4 GB | `256 GB NVMe` (32 GB Disk) | `http://192.168.178.3:8123`, HAOS `18.4`, vollwertige VM für Add-ons (z. B. ESPHome, MQTT) |
+| 1 | **Home Assistant (HAOS)** | **VM 103** (OVMF/q35) | `192.168.178.3` | **2 GB** / 4 GB | `256 GB NVMe` (32 GB Disk) | `http://homeassistant.local` / `http://192.168.178.3` (Port 80), HAOS `18.4`, vollwertige VM für Add-ons (z. B. ESPHome, MQTT) |
 | 2 | **Pi-hole** | **LXC 104** (Debian) | `192.168.178.4` | **512 MB** / 512 MB | `256 GB NVMe` (8 GB Disk) | Ersetzt zweiten Raspi; feste IP / DNS-Fallback beachten |
 | 3 | **Paperless-ngx + SMB** | **LXC 105** (Debian + Docker) | `192.168.178.5` | **2,5 GB** / 4 GB | `256 GB NVMe` (System/DB), später Daten auf `1 TB NVMe` | Inkl. Samba-Server für Netzwerkscanner (`/home/markus/samba-share`) |
-| 4 | **Jellyfin** | **LXC 106** (Debian / Docker) | `192.168.178.6` | **1 GB** / 4 GB | `256 GB NVMe` (System/Metadaten) + `5 TB USB` (Medien) | Intel Quick Sync (iGPU `/dev/dri`: `card1` + `renderD128`) durchreichen; Transcode-Cache auf Disk (nicht `/dev/shm`) |
+| 4 | **Jellyfin** | **LXC 106** (Debian / Docker) | `192.168.178.6` | **2 GB** / 4 GB | `256 GB NVMe` (System/Metadaten) + `5 TB USB` (Medien) | Intel Quick Sync (iGPU `/dev/dri`: `card1` + `renderD128`) durchreichen; Transcode-Cache auf Disk (nicht `/dev/shm`) |
 | 5 | **Immich** | **LXC 107** (Debian + Docker) | `192.168.178.7` | *(erst nach Upgrade)* / **8–12 GB** | `256 GB NVMe` (System/DB) + `1 TB NVMe` (`library` + `extbilder`) | Intel iGPU (`/dev/dri`) für Transcoding/ML; identische Host-Pfade mounten |
 | 6 | **Audiobookshelf + SMB** | **LXC 108** (Debian + Docker) | `192.168.178.8` | **768 MB** / 1–2 GB | `256 GB NVMe` (8 GB Disk) + `5 TB USB` (`/mnt/usb5tb/audiobookshelf`) | `http://192.168.178.8:13378`, eigener Hörbuch-/Podcast-Ordner & Finder-SMB (`backup=0`) |
 
@@ -94,6 +94,7 @@ Konsolidierung bestehender Dienste von zwei Raspberry Pis auf einen zentralen Pr
 ---
 
 ## 8. Stack-Handbücher & Protokolle (Betrieb, Backup, Recovery & Historie)
+- [`TODO.md`](./TODO.md) – Kompakte Liste aller aktuell offenen Tasks (Monitoring, Pi-hole, Paperless, NAS-Backup, Immich)
 - [`CHANGELOG.md`](./CHANGELOG.md) – Chronologisches Änderungsprotokoll aller Änderungen
 - [`docs/incident-history.md`](./docs/incident-history.md) – Ausfall- & Störungs-Historie (`pve` / Homelab)
 - [`docs/austausch-backup-plan.md`](./docs/austausch-backup-plan.md) – Backup- & Schnell-Restore-Plan für Hardware-Austausch (`pve`)

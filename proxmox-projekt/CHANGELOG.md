@@ -4,9 +4,25 @@ Alle relevanten Infrastruktur-, Konfigurations-, Container- und Dokumentationsä
 
 ---
 
+## 2026-12-07
+
+### Neu eingerichtet (Monitoring & Alarme – Punkt 1 komplett)
+- **Home Assistant (`VM 103`):** Custom-Repository `dougiteixeira/proxmoxve` über den nativen **HA Marketplace** (ab HA 2026.11 Ersatz für HACS) installiert, mit Read-Only-Token `hass@pve!homeassistant` verbunden (`Extended`-Schema mit Präfix `pve` für `pve1`, `VM 103`, `LXC 106`, `LXC 108`, `local`, `local-lvm`) und iPhone-Push-Automation (`notify.mobile_app_ms_16pro`) bei Container-Ausfall, Wiederherstellung sowie `pve1`/HA-Neustart erfolgreich getestet.
+- **Beszel (`v0.21.2`) – Mac mini (`192.168.178.116:8090`) + Agent auf `pve1` (`:45876`):** Beszel Hub nativ per Homebrew + LaunchAgent (`de.homelab.beszel`) eingerichtet, `beszel-agent` als `systemd`-Service auf `pve1` installiert und erfolgreich verbunden (`pve1` online, Live-Metriken + `ntfy`-Ausfall-Alarm aktiv).
+- **Uptime Kuma (`v2.5.12`) – Mac mini (`192.168.178.116:3001`):** Nativ per Node.js + LaunchAgent (`de.homelab.uptime-kuma`, SQLite) eingerichtet inkl. `ntfy`-Benachrichtigungskanal und 4 HTTP-Monitoren (`pve1:8006`, Home Assistant `:8123`, Jellyfin `:8096`, Audiobookshelf `:13378`) für unabhängige externe Ausfallmeldungen.
+
+### Geändert & Diagnose
+- **Health-Logger erweitert (`pve-health-logger.service`):** `/usr/local/sbin/pve-health-logger.sh` (Vorlage jetzt im Repo unter [`scripts/pve-health-logger.sh`](./scripts/pve-health-logger.sh)) protokolliert nun alle 30 Sek. zusätzlich **VM 103 (`homeassistant`: Status, Gast-RAM & HTTP-Status auf Port 80)** sowie **LXC 106 (`jellyfin`)** und **LXC 108 (`audiobookshelf`)** (RAM/Limit + Swap). Backup der Vorgängerversion auf `pve1` unter `/usr/local/sbin/pve-health-logger.sh.bak`.
+- **LXC 106 (`jellyfin`) RAM-Erhöhung (`1 GB` → `2 GB`):** Nach 2 Tagen, 19 Std. stabiler Uptime (`0` Hardware-/MCE-Fehler) lief `LXC 106` am `1024 MB`-Limit (`536 MB` Swap, OOM-Kill eines `ffmpeg`-Prozesses um `09:03` Uhr, Host-Load `~33`). Per `pct set 106 -memory 2048` + `pct reboot 106` auf **2048 MB RAM** erweitert (`docs/04-jellyfin.md` & `CONTEXT.md` aktualisiert).
+
+---
+
 ## 2026-12-05
 
 ### Verifiziert & Dokumentation
+- **Subprojekt PDF-Zeitschriften (`pdf-zeitschriften/README.md`):** Neues Subprojekt für zentrale PDF-Zeitschriften auf Proxmox + NAS mit iPad-Lesezugriff angelegt (Lösungsansätze, Proxmox-Optionen, Detailvergleich Komga vs. Kavita, Verhalten bei Offline-NAS) und als Abschnitt 8 in [`TODO.md`](./TODO.md) verlinkt.
+- **Offene Tasks (`TODO.md`):** Dedizierte Aufgabenliste [`TODO.md`](./TODO.md) angelegt (Monitoring-Einrichtung inkl. HACS/Proxmox-API, Pi-hole, Paperless, NAS-Backup, Hardware-Upgrade, Immich sowie geplanter PDF-Server `LXC 109` / Stirling-PDF) und in [`CONTEXT.md`](./CONTEXT.md) verlinkt.
+- **Proxmox-Monitoring-API (`pve1`):** Read-Only-Benutzer `hass@pve` (Rolle `PVEAuditor` auf `/`) + API-Token `hass@pve!homeassistant` für Home Assistant (`VM 103`) angelegt und in [`docs/00-proxmox-host.md`](./docs/00-proxmox-host.md) dokumentiert.
 - **Stabilitätstest Austauschgerät (`pve1`) bestanden:** `20 Std. 49 Min.` durchgehend stabil ohne einen einzigen ungeplanten Neustart (`0` `rasdaemon`-Fehler, CPU `30–35 °C`, 5-TB-USB sauber im `SLEEP mode`). Incident #001 in [`docs/incident-history.md`](./docs/incident-history.md) abgeschlossen.
 - **Dokumentation abgeglichen:** [`CONTEXT.md`](./CONTEXT.md) (`pve1`, `LXC 108` in Phase 1) und [`checkliste.md`](./checkliste.md) auf den finalen Stand gebracht.
 
