@@ -1,64 +1,60 @@
 # Offene-Punkte-Liste – Home Assistant (`VM 103`)
 
-> Übersicht aller offenen Aufgaben und Ideen rund um die Konfiguration von Home Assistant.  
-> Änderungen werden nach Umsetzung in [`CHANGELOG.md`](./CHANGELOG.md) dokumentiert.
+> Alle offenen Aufgaben bewertet und **sortiert nach Aufwand** (von schnellen Quick Wins bis zu größeren Projekten).  
+> Umgesetzte Punkte werden in [`CHANGELOG.md`](./CHANGELOG.md) dokumentiert.
+>
+> **Aufwands-Skala:**
+> - **S (Quick Win):** ~5–15 Min. – direkt in der HA-UI / Auto-Discovery
+> - **M (Mittel):** ~20–60 Min. – etwas Konfiguration, Zugangsdaten oder Filterung nötig
+> - **L (Groß):** ~1–3 Std. – mehrere Komponenten, Skripte, Tests oder Dashboard-Design
+> - **XL (Projekt / Hardware):** mehrere Std. / mehrere Sessions – ggf. zusätzliche Hardware oder Vorarbeiten nötig
 
 ---
 
-## 1. Grundkonfiguration & System
-- [ ] **Standort, Zeitzone, Einheiten & Bereiche (Areas)** prüfen und sauber anlegen (Räume / Etagen / Außenbereich)
-- [ ] **Benutzer & Berechtigungen** festlegen (Admin-Konto vs. Alltags-/Familienkonten, Personen-Entitäten & Geräte-Tracker)
-- [ ] **Fernzugriff-Konzept** klären (lokal only, VPN z. B. WireGuard/Fritz!Box, Reverse Proxy oder Nabu Casa)
-- [ ] **Namenskonventionen** für Entitäten, Helfer und Automationen festlegen
+## Stufe S – Quick Wins *(~5–15 Min.)*
 
----
-
-## 2. Backups & Sicherheit
-- [ ] **HA-interne automatische Backups** unter *Einstellungen → System → Backups* aktivieren (Zeitplan, Aufbewahrung, Verschlüsselungs-Key im Passwortmanager sichern)
-- [ ] **Externes Backup-Ziel** (z. B. NAS via SMB/NFS) in Home Assistant einbinden
+- [ ] **Standort, Zeitzone, Einheiten & Bereiche (Areas)** prüfen und sauber anlegen *(Räume / Etagen / Außenbereich – sinnvolle Basis vor den Integrationen)*
 - [ ] **Zwei-Faktor-Authentifizierung (2FA)** für Admin-Zugang prüfen/aktivieren
+- [ ] **HA-interne automatische Backups** unter *Einstellungen → System → Backups* aktivieren *(Zeitplan, Aufbewahrung, Encryption-Key im Passwortmanager sichern)*
+- [ ] **Philips Hue** integrieren *(Bridge, Lampen, Szenen & Schalter – Auto-Discovery im LAN)*
+- [ ] **Sonos** integrieren *(Lautsprecher, Gruppen, Mediensteuerung & ggf. TTS-Durchsagen – Auto-Discovery im LAN)*
+- [ ] **Wetter** integrieren *(z. B. Deutscher Wetterdienst / DWD inkl. Unwetterwarnungen oder Met.no)*
+- [ ] **Schulferien RLP** (Rheinland-Pfalz) integrieren *(z. B. iCal-Feed / Remote Calendar oder Ferien-Integration)*
+- [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
 
 ---
 
-## 3. Geräte & Integrationen
+## Stufe M – Mittlerer Aufwand *(~20–60 Min.)*
 
-### 3.1 Smart Home, Medien & Sicherheit
-- [ ] **Philips Hue** integrieren (Bridge, Lampen, Szenen & Schalter)
-- [ ] **Sonos** integrieren (Lautsprecher, Gruppen, Mediensteuerung & ggf. TTS-Durchsagen)
-- [ ] **Kameras** integrieren *(Modelle/Protokolle wie RTSP, ONVIF oder Hersteller-Integration klären)*
-- [ ] **Apple Home** einbinden (HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device für lokale Einbindung)
-- [ ] **Funkprotokolle klären:** Werden darüber hinaus Zigbee, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?
+- [ ] **Externes Backup-Ziel (NAS via SMB/NFS)** in Home Assistant einbinden *(NAS-Freigabe/User + Backup-Ziel in HA)*
+- [ ] **Benutzer, Berechtigungen & Namenskonventionen** festlegen *(Admin vs. Alltags-/Familienkonten, Personen-Entitäten, Geräte-Tracker, einheitliche Namen für Entitäten/Helfer/Automationen)*
+- [ ] **Funkprotokolle klären** *(Konzeptentscheidung: reichen WLAN + Hue Bridge oder werden Zigbee-Coordinator, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?)*
+- [ ] **Kalender** integrieren *(Anbieter klären, z. B. iCloud per App-Passwort/CalDAV oder Google Kalender via OAuth)*
+- [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger einrichten + optional Push-Erinnerung am Vorabend)*
+- [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
+- [ ] **Fernzugriff-Konzept** klären & einrichten *(lokal only, VPN z. B. WireGuard über Fritz!Box, Reverse Proxy oder Nabu Casa)*
+- [ ] **Solaranlage (PV)** integrieren *(Wechselrichter-Hersteller/API klären; Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher ins Energie-Dashboard einbinden – Aufwand `M` bei vorhandener LAN-/Cloud-API, sonst `L`)*
 
-### 3.2 Kalender, Wetter & Infos
-- [ ] **Kalender** integrieren *(Anbieter klären, z. B. iCloud / CalDAV / Google Kalender)*
-- [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger + ggf. Push-Erinnerung am Vorabend)*
-- [ ] **Schulferien RLP** (Rheinland-Pfalz) integrieren *(z. B. iCal-Feed oder Ferien-Integration für Anzeige & Automationen)*
-- [ ] **Wetter** integrieren *(z. B. Deutscher Wetterdienst / DWD inkl. Unwetterwarnungen oder Met.no)*
+---
 
-### 3.3 Energie, Verbrauch & Solar
-- [ ] **Strom-, Wasser- und Gasverbrauch** integrieren *(Hardware/Schnittstellen klären, z. B. IR-Lesekopf/Tasmota, Shelly, Impulsgeber/AI-on-the-Edge, sowie Einrichtung im HA-Energie-Dashboard)*
-- [ ] **Solaranlage (PV)** integrieren *(Wechselrichter-Hersteller/API klären; Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher ins Energie-Dashboard einbinden)*
+## Stufe L – Größerer Aufwand *(~1–3 Std.)*
 
-### 3.4 Infrastruktur & Homelab
-- [ ] **Proxmox-VE-Integration erweitern:** Sobald weitere Container (`LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich) migriert sind, in der Integration ergänzen
-- [ ] **Erweiterte Server-Diagnose („prüfe den server“) in Home Assistant einbinden:** Werte, die die Proxmox-API nicht liefert, von `pve1` als HA-Sensoren bereitstellen:
+- [ ] **Kameras** integrieren *(Modelle/Protokolle wie RTSP, ONVIF oder Hersteller-Integration klären; ggf. Stream-Optimierung über `go2rtc` / Frigate)*
+- [ ] **Erweiterte Server-Diagnose („prüfe den server“) in Home Assistant einbinden:** Werte von `pve1`, die die Proxmox-API nicht liefert, als HA-Sensoren bereitstellen:
   - **Temperaturen (`lm-sensors`):** CPU (`Package id 0`), System-NVMe (`WDC SN520`) und Daten-NVMe (`Samsung 990 1TB`)
   - **Host-Mounts & Speicher:** Füllstand & Mount-Status von `/`, `/mnt/usb5tb` (5-TB-USB) und `/mnt/pve/data-1tb` (1-TB-NVMe)
   - **Hardware-Gesundheit (`rasdaemon`):** Fehlerzähler für RAM / MCE / PCIe AER (Soll: `0`) sowie Host-`Load Average`
-  - **Umsetzungsoptionen prüfen:** Entweder **Glances** auf `pve1` + offizielle HA-Glances-Integration *(Temps, Load, Mounts sofort out-of-the-box)* oder leichtgewichtiges **MQTT-Health-Skript** auf `pve1` *(erweitert `pve-health-logger.sh` inkl. `rasdaemon` per MQTT Discovery)*
+  - **Umsetzungsoptionen prüfen:** **Glances** auf `pve1` + offizielle HA-Glances-Integration *(out-of-the-box für Temps/Load/Mounts)* oder leichtgewichtiges **MQTT-Health-Skript** auf `pve1` *(erweitert `pve-health-logger.sh` inkl. `rasdaemon` per MQTT Discovery)*
+- [ ] **Benachrichtigungs-Konzept & Alltags-Automationen** aufbauen *(wichtige Alarme vs. Infos, Ruhezeiten, `pve1`-Schwellwerte wie CPU > `75 °C` / NVMe > `65 °C` / `rasdaemon` > `0` / Mount verloren; plus Alltags-Automationen für Licht, Heizung, Anwesenheit, Müll & Energie)*
+- [ ] **Homelab-/System-Dashboard** im Stil von „prüfe den server“ erstellen *(baut auf Proxmox + Server-Diagnose auf: `pve1` Uptime/Load/RAM/Swap, `VM 103`, `LXC 106`, `LXC 108`, Temperaturen, Speicher-Mounts, `rasdaemon`)*
+- [ ] **Smartphone-Dashboard** für die iPhone Companion App entwerfen *(kompakte Alltags-Steuerung – sinnvoll sobald Kern-Integrationen laufen)*
 
 ---
 
-## 4. Automationen & Benachrichtigungen
-- [ ] **Benachrichtigungs-Konzept** verfeinern (wichtige Alarme vs. Infos, Ruhezeiten, Zielgeräte – inkl. Schwellwert-Alarme für `pve1`: CPU-Temp > `75 °C`, NVMe-Temp > `65 °C`, `rasdaemon`-Fehler > `0`, USB-/NVMe-Mount verloren)
-- [ ] **Gewünschte Alltags-Automationen** sammeln und priorisieren (z. B. Licht, Heizung, Anwesenheit, Energie/Strom, Benachrichtigungen)
+## Stufe XL – Projekte / Hardware-abhängig *(mehrere Std. / Sessions)*
 
----
-
-## 5. Dashboards & Bedienung
-- [ ] **Wohnungs-Dashboard (Tablet als Interface):** Eigenes, übersichtliches Wand-/Tisch-Tablet-Dashboard entwerfen (z. B. Kiosk-Modus / Fully Kiosk oder Guided Access, Display-Steuerung/Aufwecken, Wetter, Kalender, Müll, Licht/Hue, Sonos, Kameras, Energie/Solar)
-- [ ] **Smartphone-Dashboard** für die iPhone Companion App entwerfen (kompakte Alltags-Steuerung)
-- [ ] **Homelab-/System-Dashboard** im Stil von „prüfe den server“ erstellen (Proxmox `pve1` Uptime/Load/RAM/Swap, `VM 103`, `LXC 106` Jellyfin, `LXC 108` Audiobookshelf, CPU- & NVMe-Temperaturen, Speicher `/` + `/mnt/usb5tb` + `/mnt/pve/data-1tb`, `rasdaemon`-Hardwarestatus)
+- [ ] **Strom-, Wasser- und Gasverbrauch** integrieren *(oft Hardware-Vorarbeit nötig: z. B. IR-Lesekopf/Tasmota für Stromzähler, Reed-/Impulsgeber für Gas, AI-on-the-Edge/ESP32-CAM für Wasserzähler oder Shelly – anschließend Einrichtung & Kalibrierung im HA-Energie-Dashboard)*
+- [ ] **Wohnungs-Dashboard (Tablet als Interface):** Eigenes Wand-/Tisch-Tablet-Dashboard umsetzen *(Hardware/Halterung/Strom, Kiosk-Modus via Fully Kiosk oder Guided Access, Display-Steuerung/Aufwecken, komplettes Layout für Wetter, Kalender, Müll, Hue, Sonos, Kameras & Energie/Solar – sinnvoll als Abschluss, wenn die Datenquellen stehen)*
 
 ---
 
