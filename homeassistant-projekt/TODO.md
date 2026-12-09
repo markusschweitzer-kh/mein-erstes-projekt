@@ -24,6 +24,7 @@
 - [ ] **Brother MFC-L3740CDW Drucker** integrieren *(entdeckt via `brother` / `ipp` – Tonerstände & Druckzähler)*
 - [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*
 - [ ] **Samsung 55" OLED TV (`GQ55S90DAEXZG`)** integrieren *(entdeckt via `samsungtv` – am TV bestätigen)*
+- [ ] **Einkaufsliste klären & einbinden** *(`pon` hat keine offizielle HA-API; Entscheidung zwischen: `pon` + iOS-Kurzbefehl als Einweg-Brücke, bereits installierter lokaler HA-`shopping_list` oder Wechsel auf `Bring!` mit offizieller Zwei-Wege-Sync)*
 
 ---
 
