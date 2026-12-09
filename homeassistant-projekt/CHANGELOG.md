@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-09
 
 ### Grundkonfiguration, Backups & Integrationen (Stufe S)
+- **Was:** **Brother MFC-L3740CDW** Farblaserdrucker über die offizielle `brother`-Integration (SNMP, Port `161`, Typ `laser`) eingebunden (Status `loaded`).
+  - **Warum:** Überwachung von Tonerständen (CMYK), Trommel-/Wartungseinheiten, Status und Druckzählern in Home Assistant.
 - **Was:** Integration **DWD Unwetterwarnungen** (`dwd_weather_warnings`) für **Stadt Bad Kreuznach** (`55545`) eingerichtet (Status `loaded`), ergänzend zur bereits aktiven `Met.no`-Wettervorhersage.
   - **Warum:** Offizielle Unwetter- und Vorwarnungen des Deutschen Wetterdienstes für Dashboard-Anzeige und optionale Push-Alarme.
 - **Was:** Systemkonfiguration geprüft (`HA 2026.12.0`, `Europe/Berlin`, `DE`, `EUR`, Metrisch) und 7 fehlende Bereiche angelegt (`Bad`, `Flur`, `Büro`, `Garten`, `Arbeitszimmer`, `Estelle`, `Wäsche` – zusätzlich zu `Wohnzimmer`, `Küche`, `Schlafzimmer`, `Arbeitszimmer PB`, `Arbeitszimmer 1`, `Fernsehzimmer`).

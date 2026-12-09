@@ -21,7 +21,7 @@
 - [x] **Wetter** integriert *(`Met.no` für Vorhersage + **DWD Unwetterwarnungen** für `Stadt Bad Kreuznach` aktiv)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
-- [ ] **Brother MFC-L3740CDW Drucker** integrieren *(entdeckt via `brother` / `ipp` – Tonerstände & Druckzähler)*
+- [x] **Brother MFC-L3740CDW Drucker** integriert *(über `brother` / SNMP als `MFC-L3740CDW` aktiv – Tonerstände, Trommel & Seitenzähler)*
 - [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*
 - [ ] **Samsung 55" OLED TV (`GQ55S90DAEXZG`)** integrieren *(entdeckt via `samsungtv` – am TV bestätigen)*
 - [ ] **Einkaufsliste klären & einbinden** *(`pon` hat keine offizielle HA-API; Entscheidung zwischen: `pon` + iOS-Kurzbefehl als Einweg-Brücke, bereits installierter lokaler HA-`shopping_list` oder Wechsel auf `Bring!` mit offizieller Zwei-Wege-Sync)*
