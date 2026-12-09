@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-09
 
 ### Grundkonfiguration, Backups & Integrationen (Stufe S)
+- **Was:** Doppelte Sonos-Bereiche `Arbeitszimmer PB` und `Arbeitszimmer 1` mit **Arbeitszimmer** zusammengelegt (Sonos Playbar, Sonos One und Brother MFC-L3740CDW jetzt gemeinsam in `Arbeitszimmer`, alte Bereiche gelöscht).
+  - **Warum:** Einheitliche, aufgeräumte Raumstruktur ohne automatisch angelegte Sonos-Duplikate.
 - **Was:** **Brother MFC-L3740CDW** Farblaserdrucker über die offizielle `brother`-Integration (SNMP, Port `161`, Typ `laser`) eingebunden (Status `loaded`).
   - **Warum:** Überwachung von Tonerständen (CMYK), Trommel-/Wartungseinheiten, Status und Druckzählern in Home Assistant.
 - **Was:** Integration **DWD Unwetterwarnungen** (`dwd_weather_warnings`) für **Stadt Bad Kreuznach** (`55545`) eingerichtet (Status `loaded`), ergänzend zur bereits aktiven `Met.no`-Wettervorhersage.
