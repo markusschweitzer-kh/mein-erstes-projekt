@@ -16,6 +16,16 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 
 ## 2026-12-09
 
+### Grundkonfiguration, Backups & Integrationen (Stufe S)
+- **Was:** Systemkonfiguration geprüft (`HA 2026.12.0`, `Europe/Berlin`, `DE`, `EUR`, Metrisch) und 7 fehlende Bereiche angelegt (`Bad`, `Flur`, `Büro`, `Garten`, `Arbeitszimmer`, `Estelle`, `Wäsche` – zusätzlich zu `Wohnzimmer`, `Küche`, `Schlafzimmer`, `Arbeitszimmer PB`, `Arbeitszimmer 1`, `Fernsehzimmer`).
+  - **Warum:** Einheitliche Raumstruktur als Grundlage für Gerätezuordnung, Automationen und Dashboards.
+- **Was:** Automatische Home-Assistant-Backups aktiviert (`hassio.local`, täglich `03:00` Uhr, Aufbewahrung letzte `7` Kopien, inkl. Datenbank, aller Add-ons sowie Ordner `share`, `ssl`, `addons/local`, `media`, verschlüsselt).
+  - **Warum:** Tägliche lokale Absicherung der HA-Konfiguration vor weiteren Änderungen und Updates.
+- **Was:** Integration **Schulferien RLP** über den nativen `remote_calendar` eingerichtet (`https://www.feiertage-deutschland.de/kalender-download/ics/schulferien-rheinland-pfalz.ics`, Status `loaded`).
+  - **Warum:** Automatische Verfügbarkeit aller rheinland-pfälzischen Schulferien für Kalender-Dashboards und ferienabhängige Automationen.
+- **Was:** Bestandsaufnahme laufender & entdeckter Integrationen dokumentiert: **Sonos** (3 Lautsprecher: Playbar, One, Beam) und **Met.no Wetter** sind bereits aktiv; **Philips Hue Bridge (`4087E2`)** sowie u. a. FRITZ!Box 7590, Apple TV 4, 2× HomePod Mini, Siemens Geschirrspüler, Brother MFC-L3740CDW, Samsung 55" OLED und Withings wurden im Netz entdeckt.
+  - **Warum:** Klare Übersicht, welche Punkte aus `TODO.md` bereits laufen und was direkt gekoppelt werden kann.
+
 ### Projektsetup
 - **Was:** Neues Git-Projektverzeichnis `homeassistant-projekt/` mit `README.md`, `TODO.md` und `CHANGELOG.md` angelegt.
   - **Warum:** Saubere, nachvollziehbare Trennung der Home-Assistant-Konfiguration vom Proxmox-Infrastrukturprojekt (`proxmox-projekt/`) sowie lückenlose Dokumentation aller offenen Punkte und künftigen Anpassungen.

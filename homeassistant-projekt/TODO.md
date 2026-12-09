@@ -13,13 +13,13 @@
 
 ## Stufe S – Quick Wins *(~5–15 Min.)*
 
-- [ ] **Standort, Zeitzone, Einheiten & Bereiche (Areas)** prüfen und sauber anlegen *(Räume / Etagen / Außenbereich – sinnvolle Basis vor den Integrationen)*
-- [ ] **Zwei-Faktor-Authentifizierung (2FA)** für Admin-Zugang prüfen/aktivieren
-- [ ] **HA-interne automatische Backups** unter *Einstellungen → System → Backups* aktivieren *(Zeitplan, Aufbewahrung, Encryption-Key im Passwortmanager sichern)*
-- [ ] **Philips Hue** integrieren *(Bridge, Lampen, Szenen & Schalter – Auto-Discovery im LAN)*
-- [ ] **Sonos** integrieren *(Lautsprecher, Gruppen, Mediensteuerung & ggf. TTS-Durchsagen – Auto-Discovery im LAN)*
-- [ ] **Wetter** integrieren *(z. B. Deutscher Wetterdienst / DWD inkl. Unwetterwarnungen oder Met.no)*
-- [ ] **Schulferien RLP** (Rheinland-Pfalz) integrieren *(z. B. iCal-Feed / Remote Calendar oder Ferien-Integration)*
+- [x] **Standort, Zeitzone, Einheiten & Bereiche (Areas)** prüfen und sauber anlegen *(System geprüft: `Europe/Berlin`, `EUR`, Metrisch; 7 fehlende Bereiche angelegt: `Bad`, `Flur`, `Büro`, `Garten`, `Arbeitszimmer`, `Estelle`, `Wäsche`)*
+- [ ] **Zwei-Faktor-Authentifizierung (2FA)** für Admin-Zugang prüfen/aktivieren *(manuell im Benutzerprofil mit Authenticator-App)*
+- [x] **HA-interne automatische Backups** aktiviert *(täglich `03:00` Uhr, `hassio.local`, Aufbewahrung `7` Kopien, inkl. Datenbank & aller Add-ons – Encryption-Key im Passwortmanager sichern!)*
+- [ ] **Philips Hue** integrieren *(`Hue Bridge - 4087E2` ist entdeckt – bereit zum Koppeln per Knopfdruck auf der Bridge)*
+- [x] **Sonos** integriert *(bereits aktiv: `Arbeitszimmer PB` Playbar, `Arbeitszimmer 1` One, `Fernsehzimmer` Beam)*
+- [ ] **Wetter** vervollständigen *(`Met.no` ist bereits aktiv; optional **DWD Unwetterwarnungen** für den lokalen Landkreis ergänzen)*
+- [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
 
 ---
