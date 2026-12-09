@@ -21,21 +21,43 @@
 ---
 
 ## 3. Geräte & Integrationen
-- [ ] **Bestandsaufnahme:** Welche vorhandenen Smart-Home-Geräte, Bridges, Router (z. B. Fritz!Box), Medienplayer, Kalender, Wetterdienste oder Sensoren sollen eingebunden werden?
-- [ ] **Funkprotokolle klären:** Werden Zigbee, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?
+
+### 3.1 Smart Home, Medien & Sicherheit
+- [ ] **Philips Hue** integrieren (Bridge, Lampen, Szenen & Schalter)
+- [ ] **Sonos** integrieren (Lautsprecher, Gruppen, Mediensteuerung & ggf. TTS-Durchsagen)
+- [ ] **Kameras** integrieren *(Modelle/Protokolle wie RTSP, ONVIF oder Hersteller-Integration klären)*
+- [ ] **Apple Home** einbinden (HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device für lokale Einbindung)
+- [ ] **Funkprotokolle klären:** Werden darüber hinaus Zigbee, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?
+
+### 3.2 Kalender, Wetter & Infos
+- [ ] **Kalender** integrieren *(Anbieter klären, z. B. iCloud / CalDAV / Google Kalender)*
+- [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger + ggf. Push-Erinnerung am Vorabend)*
+- [ ] **Schulferien RLP** (Rheinland-Pfalz) integrieren *(z. B. iCal-Feed oder Ferien-Integration für Anzeige & Automationen)*
+- [ ] **Wetter** integrieren *(z. B. Deutscher Wetterdienst / DWD inkl. Unwetterwarnungen oder Met.no)*
+
+### 3.3 Energie, Verbrauch & Solar
+- [ ] **Strom-, Wasser- und Gasverbrauch** integrieren *(Hardware/Schnittstellen klären, z. B. IR-Lesekopf/Tasmota, Shelly, Impulsgeber/AI-on-the-Edge, sowie Einrichtung im HA-Energie-Dashboard)*
+- [ ] **Solaranlage (PV)** integrieren *(Wechselrichter-Hersteller/API klären; Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher ins Energie-Dashboard einbinden)*
+
+### 3.4 Infrastruktur & Homelab
 - [ ] **Proxmox-VE-Integration erweitern:** Sobald weitere Container (`LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich) migriert sind, in der Integration ergänzen
+- [ ] **Erweiterte Server-Diagnose („prüfe den server“) in Home Assistant einbinden:** Werte, die die Proxmox-API nicht liefert, von `pve1` als HA-Sensoren bereitstellen:
+  - **Temperaturen (`lm-sensors`):** CPU (`Package id 0`), System-NVMe (`WDC SN520`) und Daten-NVMe (`Samsung 990 1TB`)
+  - **Host-Mounts & Speicher:** Füllstand & Mount-Status von `/`, `/mnt/usb5tb` (5-TB-USB) und `/mnt/pve/data-1tb` (1-TB-NVMe)
+  - **Hardware-Gesundheit (`rasdaemon`):** Fehlerzähler für RAM / MCE / PCIe AER (Soll: `0`) sowie Host-`Load Average`
+  - **Umsetzungsoptionen prüfen:** Entweder **Glances** auf `pve1` + offizielle HA-Glances-Integration *(Temps, Load, Mounts sofort out-of-the-box)* oder leichtgewichtiges **MQTT-Health-Skript** auf `pve1` *(erweitert `pve-health-logger.sh` inkl. `rasdaemon` per MQTT Discovery)*
 
 ---
 
 ## 4. Automationen & Benachrichtigungen
-- [ ] **Benachrichtigungs-Konzept** verfeinern (wichtige Alarme vs. Infos, Ruhezeiten, Zielgeräte)
+- [ ] **Benachrichtigungs-Konzept** verfeinern (wichtige Alarme vs. Infos, Ruhezeiten, Zielgeräte – inkl. Schwellwert-Alarme für `pve1`: CPU-Temp > `75 °C`, NVMe-Temp > `65 °C`, `rasdaemon`-Fehler > `0`, USB-/NVMe-Mount verloren)
 - [ ] **Gewünschte Alltags-Automationen** sammeln und priorisieren (z. B. Licht, Heizung, Anwesenheit, Energie/Strom, Benachrichtigungen)
 
 ---
 
 ## 5. Dashboards & Bedienung
 - [ ] **Übersichts-Dashboard** für Smartphone (iPhone Companion App) und ggf. Tablet/Desktop entwerfen
-- [ ] **Homelab-/System-Dashboard** (Proxmox `pve1`, `VM 103`, `LXC 106` Jellyfin, `LXC 108` Audiobookshelf, Speicher & Status) erstellen
+- [ ] **Homelab-/System-Dashboard** im Stil von „prüfe den server“ erstellen (Proxmox `pve1` Uptime/Load/RAM/Swap, `VM 103`, `LXC 106` Jellyfin, `LXC 108` Audiobookshelf, CPU- & NVMe-Temperaturen, Speicher `/` + `/mnt/usb5tb` + `/mnt/pve/data-1tb`, `rasdaemon`-Hardwarestatus)
 
 ---
 
