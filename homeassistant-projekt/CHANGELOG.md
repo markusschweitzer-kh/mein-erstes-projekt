@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-09
 
 ### Grundkonfiguration, Backups & Integrationen (Stufe S)
+- **Was:** Integration **DWD Unwetterwarnungen** (`dwd_weather_warnings`) für **Stadt Bad Kreuznach** (`55545`) eingerichtet (Status `loaded`), ergänzend zur bereits aktiven `Met.no`-Wettervorhersage.
+  - **Warum:** Offizielle Unwetter- und Vorwarnungen des Deutschen Wetterdienstes für Dashboard-Anzeige und optionale Push-Alarme.
 - **Was:** Systemkonfiguration geprüft (`HA 2026.12.0`, `Europe/Berlin`, `DE`, `EUR`, Metrisch) und 7 fehlende Bereiche angelegt (`Bad`, `Flur`, `Büro`, `Garten`, `Arbeitszimmer`, `Estelle`, `Wäsche` – zusätzlich zu `Wohnzimmer`, `Küche`, `Schlafzimmer`, `Arbeitszimmer PB`, `Arbeitszimmer 1`, `Fernsehzimmer`).
   - **Warum:** Einheitliche Raumstruktur als Grundlage für Gerätezuordnung, Automationen und Dashboards.
 - **Was:** Automatische Home-Assistant-Backups aktiviert (`hassio.local`, täglich `03:00` Uhr, Aufbewahrung letzte `7` Kopien, inkl. Datenbank, aller Add-ons sowie Ordner `share`, `ssl`, `addons/local`, `media`, verschlüsselt).

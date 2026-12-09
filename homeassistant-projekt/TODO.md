@@ -18,7 +18,7 @@
 - [x] **HA-interne automatische Backups** aktiviert *(täglich `03:00` Uhr, `hassio.local`, Aufbewahrung `7` Kopien, inkl. Datenbank & aller Add-ons – Encryption-Key im Passwortmanager sichern!)*
 - [ ] **Philips Hue** integrieren *(`Hue Bridge - 4087E2` ist entdeckt – bereit zum Koppeln per Knopfdruck auf der Bridge)*
 - [x] **Sonos** integriert *(bereits aktiv: `Arbeitszimmer PB` Playbar, `Arbeitszimmer 1` One, `Fernsehzimmer` Beam)*
-- [ ] **Wetter** vervollständigen *(`Met.no` ist bereits aktiv; optional **DWD Unwetterwarnungen** für den lokalen Landkreis ergänzen)*
+- [x] **Wetter** integriert *(`Met.no` für Vorhersage + **DWD Unwetterwarnungen** für `Stadt Bad Kreuznach` aktiv)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
 - [ ] **Brother MFC-L3740CDW Drucker** integrieren *(entdeckt via `brother` / `ipp` – Tonerstände & Druckzähler)*
