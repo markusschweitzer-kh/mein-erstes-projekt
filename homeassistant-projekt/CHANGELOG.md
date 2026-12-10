@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** Skript `script.blink_foto_aktualisieren` (`blink.trigger_camera` → `5 s` Pause → `homeassistant.update_entity`) angelegt und direkt unter jeder der 7 Kameras im Dashboard **`Kameras`** (`/dashboard-kameras`) einen 1-Klick-Button **„📸 Neues Foto“** ergänzt.
+  - **Warum:** Blink liefert in Home Assistant technisch bedingt keinen Live-Videostream, sondern gecachte Vorschaubilder – mit dem Button lässt sich pro Kamera jederzeit in ~5 Sekunden ein aktueller Snapshot anfordern.
 - **Was:** Neues Seitenleisten-Dashboard **`Kameras`** (`/dashboard-kameras`) in Home Assistant angelegt:
   - Blink-Alarmanlagen-Steuerung (`alarm_control_panel.blink_m_y`), Bewegungserkennung-Schalter & Batteriewarnungen.
   - Übersichtskarten für alle 7 Blink-Kameras, gruppiert nach **Außen & Garten** (`Gartenhaus`, `Solar`, `Hochbeet`, `Tor`) und **Innen & Garage** (`Flur`, `Bambu 3 D`, `Wäsche`).
