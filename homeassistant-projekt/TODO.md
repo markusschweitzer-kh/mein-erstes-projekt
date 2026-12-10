@@ -52,7 +52,7 @@
 
 ## Stufe L – Größerer Aufwand *(~1–3 Std.)*
 
-- [ ] **Weitere Kameras / Live-Streams** integrieren *(falls neben Blink weitere Kameras vorhanden sind: RTSP/ONVIF + ggf. Stream-Optimierung über `go2rtc` / Frigate)*
+- [ ] **Eufy Kameras** integrieren *(z. B. über `eufy_security` Add-on + Custom-Integration mit eigenem Eufy-Gastkonto für Home Assistant sowie optional RTSP/`go2rtc` – danach direkt ins bestehende Dashboard `Kameras` (`/dashboard-kameras`) ergänzen)*
 - [ ] **Erweiterte Server-Diagnose („prüfe den server“) in Home Assistant einbinden:** Werte von `pve1`, die die Proxmox-API nicht liefert, als HA-Sensoren bereitstellen:
   - **Temperaturen (`lm-sensors`):** CPU (`Package id 0`), System-NVMe (`WDC SN520`) und Daten-NVMe (`Samsung 990 1TB`)
   - **Host-Mounts & Speicher:** Füllstand & Mount-Status von `/`, `/mnt/usb5tb` (5-TB-USB) und `/mnt/pve/data-1tb` (1-TB-NVMe)
