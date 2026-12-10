@@ -1,9 +1,10 @@
 # Handbuch: Paperless-ngx + Scanner-Samba (`LXC 105`)
 
-> **Status:** Geplant (Phase 1 – Migration von `raspi5`)  
+> **Status:** Produktiv / Aktiv *(migriert von `raspi5` am `10.12.2026`)*  
 > **CTID / Hostname:** `LXC 105` (`paperless`)  
-> **Geplante IP:** `192.168.178.5/24` (Gateway `192.168.178.1`)  
-> **Quellsystem:** Raspberry Pi 5 (`192.168.178.11` / `raspi5`)  
+> **IP-Adresse:** `192.168.178.5/24` (Gateway `192.168.178.1`)  
+> **Web-UI:** `http://192.168.178.5:28226` · **Samba-Share:** `//192.168.178.5/SCANNER` (User `markus`, `min protocol = NT1`)  
+> **Quellsystem (Fallback):** Raspberry Pi 5 (`192.168.178.11` / `raspi5`, Paperless-Container gestoppt & `--restart=no`)  
 > **Repo-Referenzen:** [`compose/paperless/docker-compose.yml`](../compose/paperless/docker-compose.yml), [`compose/paperless/.env.example`](../compose/paperless/.env.example), [`config/samba/smb.conf`](../config/samba/smb.conf), [`scripts/backup-paperless.sh`](../scripts/backup-paperless.sh)
 
 ---
@@ -44,17 +45,31 @@
 5. **Scanner-Test:** Ziel-IP am Netzwerkscanner auf `192.168.178.5` umstellen, Test-Scan in `/home/markus/samba-share` ablegen und automatischen Paperless-Import verifizieren.
 6. **Cutover:** Paperless-Container auf `raspi5` stoppen (`raspi5`-Daten als Fallback behalten).
 
-### Nützliche Betriebs-Befehle *(nach Einrichtung)*
+### Netzwerkscanner konfigurieren (Epson WorkForce ES-580W)
+> **Tools & Zugangsdaten:** Auf dem **Mac mini** ist **EpsonNet Config** installiert (damit lässt sich der Scanner direkt im LAN finden und seine Web Config öffnen). Das Admin-Passwort des Scanners sowie das Samba-Passwort für `markus` sind in **1Password** gespeichert.
+
+**SMB-Zielpfad ändern (über Web Config / EpsonNet Config – empfohlen):**
+1. Auf dem Mac mini **EpsonNet Config** starten und den `ES-580W` auswählen → Web-Oberfläche öffnen *(alternativ IP am Scanner-Display unter Einstellungen → Netzwerkeinstellungen → Netzwerkstatus → Wi-Fi-Status ablesen und `http://<SCANNER-IP>` im Browser öffnen)*.
+2. Mit dem Admin-Passwort aus **1Password** anmelden.
+3. Unter **Scannen / Kontakte / Netzwerkordner** den bestehenden Paperless-Eintrag öffnen → **Bearbeiten**.
+4. Im Feld **Standort / Pfad** die Ziel-IP anpassen:
+   - **Ziel-Pfad:** `\\192.168.178.5\SCANNER` *(vorher `\\192.168.178.11\SCANNER`)*
+   - **Benutzername:** `markus` · **Passwort:** *(aus 1Password, 1:1 von `raspi5` übernommen)*
+5. **Speichern / OK** klicken und einen kurzen Test-Scan ausführen → PDF landet in `/home/markus/samba-share` und wird automatisch von Paperless (`http://192.168.178.5:28226`) importiert.
+
+*(Alternativ lässt sich der Standort auch direkt am Touchscreen des ES-580W unter Kontakte / Netzwerkordner → Bearbeiten ändern.)*
+
+### Nützliche Betriebs-Befehle
 ```bash
 # Status & Logs
-ssh pve 'pct exec 105 -- bash -c "cd /opt/stacks/paperless && docker compose ps"'
-ssh pve 'pct exec 105 -- bash -c "cd /opt/stacks/paperless && docker compose logs --tail 100 webserver"'
+ssh pve 'pct exec 105 -- bash -c "cd /home/markus/paperless-ngx && docker compose ps"'
+ssh pve 'pct exec 105 -- bash -c "cd /home/markus/paperless-ngx && docker compose logs --tail 100 webserver"'
 
 # Manueller document_exporter Lauf
-ssh pve 'pct exec 105 -- bash -c "cd /opt/stacks/paperless && docker compose exec -T webserver document_exporter ../export"'
+ssh pve 'pct exec 105 -- bash -c "cd /home/markus/paperless-ngx && docker compose exec -T webserver document_exporter ../export"'
 
-# Phase 2: RAM nach Upgrade auf 4 GB erhöhen
-ssh pve 'pct set 105 --memory 4096 && pct reboot 105'
+# Samba-Status & Freigabe prüfen
+ssh pve 'pct exec 105 -- bash -c "systemctl status smbd --no-pager; testparm -s 2>/dev/null | grep -A 6 \"\\[SCANNER\\]\""'
 ```
 
 ---
@@ -63,10 +78,9 @@ ssh pve 'pct set 105 --memory 4096 && pct reboot 105'
 
 > **Geplante Mehrfach-Sicherung (kritische Dokumente!):**
 
-1. **Paperless-Anwendungsexport (`document_exporter` + DB-Dump):**
-   - [ ] Regelmäßiger automatischer Export via [`scripts/backup-paperless.sh`](../scripts/backup-paperless.sh) nach `/home/markus/paperless-ngx/export`
-   - [ ] Zeitplan & Retention: `<TODO: z. B. täglich nachts vor vzdump>`
-   - [ ] `.env` inkl. `PAPERLESS_SECRET_KEY` getrennt im Passwortmanager sichern
+1. **Paperless-Anwendungsexport (`document_exporter` + PostgreSQL-18-Dump → Mac mini):**
+   - [x] Täglicher automatischer Backup-Job um `03:45` Uhr via LaunchAgent `de.homelab.paperless-backup` + [`scripts/sync-paperless-to-mac.sh`](../scripts/sync-paperless-to-mac.sh) → `~/Backups-Proxmox/paperless/` (`db/` 14 Tage Retention, `export/`, `media/`, `config/` inkl. `docker-compose.env` & `smb.conf`, Log: `~/Library/Logs/paperless-backup.log`)
+   - [x] Live-Test erfolgreich (`113/113` Dokumente, `2,0 MB` DB-Dump + `129 MB` Export + `127 MB` Media in `15 s`)
 2. **Proxmox `vzdump` auf NAS:**
    - [ ] `LXC 105` in automatischen NAS-Backup-Job (`<TODO: Storage-ID>`) aufnehmen
    - [ ] Modus: `snapshot` (oder `stop` für 100% konsistente PostgreSQL-Datenbank, ggf. nach `pg_dump`)

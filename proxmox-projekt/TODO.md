@@ -28,8 +28,8 @@
 ---
 
 ## 2. Kleine offene Punkte an laufenden Stacks
-- [ ] **Home Assistant (`http://homeassistant.local` / `http://192.168.178.3`):** Grundkonfiguration & gewünschte Smart-Home-Integrationen abschließen
-- [ ] **Jellyfin (`http://192.168.178.6:8096`):** Im Dashboard → *Bibliotheken* die alte Bibliothek „Hörbücher“ entfernen *(Hörbücher laufen jetzt auf `LXC 108` Audiobookshelf)*
+- [x] **Home Assistant (`http://homeassistant.local` / `http://192.168.178.3`):** Grundkonfiguration & gewünschte Smart-Home-Integrationen abschließen *(ausgelagert / wird in separatem Chat erledigt)*
+- [x] **Jellyfin (`http://192.168.178.6:8096`):** Im Dashboard → *Bibliotheken* die alte Bibliothek „Hörbücher“ entfernt *(Hörbücher laufen jetzt auf `LXC 108` Audiobookshelf)*
 
 ---
 
@@ -44,23 +44,23 @@
 
 ---
 
-## 4. Migration: Paperless-ngx + Scanner-Samba → `LXC 105` (`192.168.178.5`) *(Phase 1 – RAM beachten!)*
-> Details & Recovery: [`docs/03-paperless.md`](./docs/03-paperless.md)  
-> **RAM-Hinweis:** Nach der Erhöhung von `LXC 106` (Jellyfin) auf `2 GB` sind auf `pve1` bereits `~4,3 / 7,6 GiB` belegt (`~3,3 GiB` frei). Mit `LXC 104` (`512 MB`) + `LXC 105` (`2,5 GB`) wird es unter 8 GB Gesamt-RAM sehr knapp – am besten **Punkt 5 (NAS-Backup)** vorziehen und Paperless erst nach dem RAM-Upgrade (Punkt 6.1) migrieren oder übergangsweise mit knappem `1,5–2 GB`-Limit testen.
+## 4. Migration: Paperless-ngx + Scanner-Samba → `LXC 105` (`192.168.178.5`) *(erledigt am `10.12.2026`)*
+> Details & Recovery: [`docs/03-paperless.md`](./docs/03-paperless.md)
 
-- [ ] Bestandsaufnahme auf `raspi5` (`192.168.178.11`): `docker-compose.yml`, `.env` (inkl. `PAPERLESS_SECRET_KEY`), `smb.conf` & Volume-Stände auslesen
-- [ ] Backup/Export auf `raspi5` über [`scripts/backup-paperless.sh`](./scripts/backup-paperless.sh) erstellen *(zuerst `--dry-run`)*
-- [ ] **LXC 105** anlegen (Debian 12 + Docker, `2,5 GB` RAM, feste IP `192.168.178.5/24`, `onboot=1`)
-- [ ] **Exakte Pfade** einrichten: `/home/markus/paperless-data`, `/home/markus/paperless-ngx/export`, `/home/markus/samba-share`
-- [ ] Volumes (`paperless_pgdata`, `paperless_data`, `paperless_redisdata`) & Dokumente migrieren, Stack über [`compose/paperless/docker-compose.yml`](./compose/paperless/docker-compose.yml) starten
-- [ ] Samba-Server (`config/samba/smb.conf`) einrichten, Netzwerkscanner auf `192.168.178.5` umstellen & Test-Scan prüfen
-- [ ] Cutover: Paperless-Container auf `raspi5` stoppen *(Daten auf `raspi5` als Fallback belassen)*
+- [x] Bestandsaufnahme auf `raspi5` (`192.168.178.11`): `docker-compose.yml` (Port `28226:8000`, `postgres:18`, `redis:8`, `tika`, `gotenberg`), `docker-compose.env`, `.env`, `smb.conf` (`[SCANNER]`, `min protocol = NT1`) & Volumes ausgelesen
+- [x] **LXC 105** angelegt (Debian 12 + Docker `29.10.1` + Compose `v5.8.1` + Samba, **4 GB RAM**, 4 Kerne, 24 GB Disk auf `local-lvm`, feste IP `192.168.178.5/24`, `onboot=1`)
+- [x] **Exakte Pfade** eingerichtet: `/home/markus/paperless-data`, `/home/markus/paperless-ngx/export`, `/home/markus/samba-share`
+- [x] Daten, `paperless_data`-Volume & sauberer PostgreSQL-18-Dump (`pg_dump` ARM64 → AMD64, `112` Dokumente) migriert und Stack auf `http://192.168.178.5:28226` gestartet
+- [x] Samba-Server (`[SCANNER]` mit 1:1 übernommenem `markus`-Passwort-Hash, `min protocol = NT1`) eingerichtet, Epson ES-580W auf `\\192.168.178.5\SCANNER` umgestellt & Test-Scan erfolgreich in Paperless importiert
+- [x] Cutover: Paperless-Container auf `raspi5` gestoppt & auf `--restart=no` gesetzt *(Daten auf `raspi5` als Fallback belassen)*
 
 ---
 
-## 5. NAS-Backup (`vzdump`) in Proxmox einrichten *(Phase 1)*
+## 5. NAS-Backup (`vzdump`) in Proxmox einrichten *(Fokus: Configs, DBs & Metadaten)*
+> **Wichtige Rahmenbedingung:** Alle Rohmedien (Filme, Bilder, MP3/Hörbücher, PDFs) liegen bereits zusätzlich auf dem **NAS**. Die Proxmox-Backups sichern daher gezielt nur die **schlanken, unersetzlichen Configs, Datenbanken & Metadaten** (alle großen Medien-Mounts haben bereits `backup=0`).
+
 - [ ] NAS-Freigabe (SMB/CIFS oder NFS) als Backup-Storage in `pve1` einbinden
-- [ ] Automatische `vzdump`-Backup-Jobs für `VM 103`, `LXC 104`, `LXC 105`, `LXC 106` & `LXC 108` anlegen *(5-TB-USB-Mounts sind bereits via `backup=0` ausgenommen)*
+- [ ] Automatische `vzdump`-Backup-Jobs für `VM 103`, `LXC 104`, `LXC 105`, `LXC 106`, `LXC 107` & `LXC 108` anlegen *(5-TB-USB- und 1-TB-NVMe-Medien-Mounts sind via `backup=0` ausgenommen → Backups bleiben klein & schnell!)*
 - [ ] Einen vollständigen Backup-Lauf manuell testen
 - [ ] Backup-Platzhalter in allen Handbüchern (`docs/00-proxmox-host.md` bis `docs/06-audiobookshelf.md`) mit der echten Storage-ID & dem Zeitplan ausfüllen
 
@@ -70,20 +70,19 @@
 > Details & Recovery: [`docs/05-immich.md`](./docs/05-immich.md) · **Wichtig:** Erst nach Einbau von RAM-Upgrade & 1-TB-NVMe!
 
 ### 6.1 Hardware-Upgrade (`pve1`)
-- [ ] RAM-Upgrade (`32/64 GB DDR4-2666+`) und `1-TB-M.2-NVMe` (Slot 2) einbauen
-- [ ] `1-TB-NVMe` formatieren (`ext4`) und per UUID unter `/mnt/pve/data-1tb` in `/etc/fstab` einbinden (`config/proxmox/fstab.example`)
-- [ ] RAM-Limits erhöhen: `VM 103` → `4 GB`, `LXC 105` → `4 GB`, `LXC 106` → `4 GB`, `LXC 108` → `1–2 GB`
+- [x] RAM-Upgrade (**64 GB** `2 × 32 GB` DDR4-2666) und **1-TB-M.2-NVMe (`Samsung SSD 990 1TB`)** (Slot 2) einbauen *(inkl. neuer Wärmeleitpaste am `09.12.2026`)*
+- [x] `1-TB-NVMe` formatieren (`ext4`, Label `data-1tb`, UUID `69f2bd69-2761-4140-baf9-73d999ceb30a`) und per UUID unter `/mnt/pve/data-1tb` in `/etc/fstab` einbinden (`config/proxmox/fstab.example`)
+- [x] RAM-Limits erhöhen: `VM 103` → `4 GB`, `LXC 106` → `4 GB`, `LXC 108` → `2 GB` *(LXC 105 & 107 direkt mit Ziel-RAM anlegen)*
 
-### 6.2 Immich-Migration (~271 GiB von `raspi5`)
-- [ ] **LXC 107** anlegen (Debian 12 + Docker, **`8–12 GB` RAM**, feste IP `192.168.178.7/24`, Intel iGPU `/dev/dri/renderD128` + `card1`)
-- [ ] **Exakte Bind-Mounts** einrichten (`1 TB NVMe`, `backup=0`):
-  - `/home/markus/extbilder/markus` (`186 GiB`)
-  - `/home/markus/extbilder/yvette` (`2,9 GiB`)
-  - `/opt/stacks/immich/library` (`80 GiB`)
-  - PostgreSQL auf `256 GB NVMe`: `/opt/stacks/immich/postgres` (`1,3 GiB`)
-- [ ] Vorab-Sync der ~271 GiB via [`scripts/sync-immich.sh`](./scripts/sync-immich.sh) *(zuerst `--dry-run`)*
-- [ ] Cutover-Fenster: Immich auf `raspi5` stoppen, finalen Delta-Sync & PostgreSQL-Dump ([`scripts/backup-immich-db.sh`](./scripts/backup-immich-db.sh)) ausführen
-- [ ] PostgreSQL-Restore auf `LXC 107` (identische `IMMICH_VERSION`), Stack starten & Alben/Thumbnails/EXIF/Mobile-App prüfen
+### 6.2 Immich-Migration (~287 GB von `raspi5`)
+- [x] **LXC 107** angelegt (Debian 12 + Docker `29.10.1` + Compose `v5.8.1`, **12 GB RAM**, 4 Kerne, 32 GB Disk auf `local-lvm`, feste IP `192.168.178.7/24`, Intel iGPU `/dev/dri/renderD128` + `card1` per `vainfo` verifiziert)
+- [x] **Exakte Bind-Mounts** eingerichtet (`1 TB NVMe`, `backup=0`):
+  - `/home/markus/extbilder` (`markus` + `yvette`, `202,2 GB` → `/mnt/pve/data-1tb/immich/extbilder`)
+  - `/opt/stacks/immich/library` (`84,9 GB` → `/mnt/pve/data-1tb/immich/library`)
+  - PostgreSQL auf `256 GB NVMe`: `/opt/stacks/immich/postgres` (`local-lvm`)
+- [x] Vorab-Sync der ~287 GB (`60.189` + `113.158` Dateien) per `rsync` (`--dry-run` → `52 Min.`, ~`90–97 MB/s`, `0` Fehler) abgeschlossen
+- [x] Cutover-Fenster: Immich auf `raspi5` gestoppt *(Daten als Fallback erhalten)*, finalen Delta-Sync & PostgreSQL-Dump (`360 MB` gz) ausgeführt
+- [x] PostgreSQL-Restore auf `LXC 107` (`54.600` Assets, `Immich v3.4.2`, inkl. `immich_power_tools` auf `:8001` & Intel iGPU `/dev/dri`), alle Container `healthy` *(Stichprobe in Web-UI & Mobile-App auf `http://192.168.178.7:2283` umstellen; `LXC 107` bei Gelegenheit noch in Uptime Kuma & HA-Proxmox-Integration aufnehmen)*
 
 ### 6.3 Abschluss & Offline-Backup (Samsung T7)
 - [ ] `raspi5` übergangsweise unverändert als Fallback behalten, bis alle Dienste stabil laufen
@@ -108,3 +107,56 @@
 - [ ] NAS-Anbindung festlegen (**NFS `soft`** mit sinnvollem `timeo` vs. **SMB/CIFS**) und Mount-Pfad auf `pve1` definieren
 - [ ] Container auf `pve1` anlegen (z. B. `LXC 110` / `192.168.178.10` – oder `LXC 109`, falls statt Stirling-PDF) und Docker-Compose-Stack deployen
 - [ ] iPad-Lese-Setup testen (Safari-PWA oder **Panels**, Doppelseiten-Ansicht mit separatem Deckblatt & Offline-Download für unterwegs)
+
+---
+
+## 9. Disaster Recovery (DR-Konzept & Restore-Test)
+> **Grundprinzip:** Alle Rohmedien (Filme, Bilder, MP3/Hörbücher, PDFs) existieren bereits zusätzlich auf dem **NAS**. Der DR-Fokus liegt daher klar auf **Configs, Datenbanken und Metadaten** (Alben, Gesichter, Tags, Watched-/Hörstatus, Automationen, Host-Configs) – damit bleiben alle Backups sehr schlank und ein Restore geht schnell.  
+> *(Hinweis: Prüfen, ob neue iPhone-Uploads in Immich `/opt/stacks/immich/library/upload/` ebenfalls regelmäßig aufs NAS gespiegelt werden, falls sie dort noch nicht liegen.)*
+
+- [ ] **Proxmox-Host-Konfiguration sichern:** Automatische Sicherung von `/etc/pve/`, `/etc/fstab`, `/etc/network/interfaces`, `/usr/local/sbin/pve-health-logger.sh` & relevanten Host-Skripten auf Mac mini + NAS
+- [ ] **Mac-mini-Monitoring-Configs sichern:** Sicherung von `~/.local/share/beszel`, `~/.local/share/uptime-kuma/data` und `~/Library/LaunchAgents/de.homelab.*.plist` einplanen
+- [ ] **Zentrales DR-Runbook anlegen (`docs/disaster-recovery.md`):** Klare Schritt-für-Schritt-Anleitung für:
+  - Ausfall einzelner Container/VMs (`vzdump`-Restore von Config & Metadaten)
+  - Defekt der `256 GB` System-NVMe (Proxmox-Neuinstallation + Restore-Reihenfolge: `LXC 104` Pi-hole → `VM 103` HA → `LXC 105` Paperless → `LXC 107` Immich → `LXC 106` Jellyfin → `LXC 108` Audiobookshelf)
+  - Defekt der `1 TB` Daten-NVMe oder `5 TB` USB-Platte (Rohmedien einfach vom NAS zurückkopieren + bestehende DBs/Metadaten wieder einhängen)
+  - Totalausfall des Mac mini (Neuaufbau Beszel / Uptime Kuma / Mac-Backup-LaunchAgents)
+- [ ] **3-2-1-Backup-Check (Configs & Metadaten):** Sicherstellen, dass alle kritischen Configs, DBs & Metadaten (`vzdump`, Paperless-DB/Export, Immich-DB, HA-Config, Proxmox-Host-Config) zusätzlich auf der abnehmbaren **Samsung T7** als Offline-Kopie liegen
+- [ ] **Praktischen Restore-Drill durchführen:** Mindestens je einen Test-Restore für `vzdump` (auf temporäre Test-ID), Paperless (`document_exporter` / DB-Dump) und Immich-DB-Dump durchspielen und dokumentieren
+
+---
+
+## 10. Passwort- & Secrets-Speicher (1Password / Notfall-Zugang)
+> Ziel: Alle Zugangsdaten, API-Tokens, SSH-Keys und Recovery-Secrets sind vollständig, aktuell und auch bei einem Totalausfall von `pve1` jederzeit erreichbar.
+
+- [ ] **1Password-Homelab-Tresor vervollständigen & prüfen:**
+  - **Proxmox & Netz:** `pve1` (`root`-Passwort, SSH-Key `~/.ssh/id_ed25519_proxmox`, API-Token `hass@pve!homeassistant`), Fritz!Box, NAS (Admin + Backup-User), Epson ES-580W Admin-Passwort
+  - **Monitoring (Mac mini):** Beszel (`markus@homelab.local`), Uptime Kuma (`markus`), geheimes `ntfy`-Topic
+  - **Stacks:** Home Assistant (Admin + Backup-Encryption-Key), Paperless-ngx (Admin, `PAPERLESS_SECRET_KEY`, GMX-Passwort, Samba-User `markus`), Immich (Admin, `DB_PASSWORD`, `IMMICH_API_KEY`), Jellyfin, Audiobookshelf, Pi-hole
+- [ ] **Break-Glass / Notfall-Zugang absichern:** 1Password **Emergency Kit** + Offline-Zugriff für den Notfall (Verlust von Mac/iPhone oder Ausfall des Heimnetzes) sicher hinterlegen
+- [ ] **Entscheidung Passwort-Architektur:** **1Password** bewusst als externen Master behalten *(erreichbar, auch wenn `pve1` komplett offline ist)* – optional prüfen, ob zusätzlich ein lokaler **Vaultwarden**-Container (nur als sekundärer Speicher) überhaupt gewünscht ist
+
+---
+
+## 11. HTTPS-Zertifikate & Reverse Proxy für die Dienste
+> Ziel: Verschlüsselte HTTPS-Verbindungen ohne Browser-/App-Zertifikatswarnungen und saubere Hostnamen statt IP+Port (für Proxmox, Home Assistant, Paperless, Immich, Jellyfin, Audiobookshelf, Beszel, Uptime Kuma).
+
+- [ ] **Konzept festlegen:** **Reverse Proxy** (Empfehlung: **Caddy** oder **Nginx Proxy Manager** in eigenem LXC) mit **Let's Encrypt via DNS-01-Challenge** über eigene Domain *(liefert echte, gültige HTTPS-Zertifikate komplett **ohne** offene Ports `80`/`443` im Router!)*
+- [ ] **Lokales DNS (Split-DNS):** Nach Migration von **Pi-hole (`LXC 104`)** lokale DNS-Einträge auf den Reverse Proxy anlegen (z. B. `immich.<domain>`, `paperless.<domain>`, `ha.<domain>`, `jellyfin.<domain>`, `abs.<domain>`, `pve.<domain>`)
+- [ ] **Zertifikate & Auto-Renewal einrichten:** Automatische Erneuerung konfigurieren (inkl. Proxmox-Web-UI `pve1:8006` via ACME/DNS-01 oder Proxy) und auf Mac, iPhone & iPad ohne Zertifikatswarnung verifizieren
+- [ ] **Mobile-Apps & Integrationen umstellen:** Immich-App, Home-Assistant-App, Audiobookshelf-App und Uptime-Kuma-Monitore auf die neuen HTTPS-URLs umstellen
+
+---
+
+## 12. Absicherung & Kontrolle der Fritz!Box (Erreichbarkeit von außen)
+> Ziel: Minimale Angriffsfläche nach außen – keine unnötigen offenen Ports, sicherer Fernzugriff bevorzugt per WireGuard-VPN.
+
+- [ ] **Fritz!Box-Sicherheits-Audit durchführen:**
+  - *Internet → Freigaben → Portfreigaben:* Alle bestehenden **IPv4- und IPv6-Portfreigaben** prüfen und nicht mehr benötigte Regeln (z. B. alte Raspi-Freigaben) entfernen
+  - **Selbstständige Portfreigaben (UPnP / PCP)** für alle Geräte deaktivieren; prüfen, dass kein **Exposed Host** aktiv ist
+  - *Internet → Freigaben → FRITZ!Box-Dienste* & **MyFRITZ!**: Prüfen, was von außen erreichbar ist; nur zwingend Nötiges aktiv lassen
+  - Fritz!OS-Updates, starke Benutzerpasswörter & 2FA-Bestätigung in der Fritz!Box prüfen
+- [ ] **Sicheren Fernzugriff per WireGuard-VPN einrichten / prüfen:**
+  - **WireGuard-VPN** direkt in der Fritz!Box für iPhone, iPad & MacBook einrichten *(sicherer Zugriff auf alle Homelab-Dienste ohne offene Ports!)*
+  - **VPN On-Demand** in der iOS WireGuard-App testen (schaltet sich außerhalb des Heim-WLANs automatisch ein)
+- [ ] **Ausnahmen sauber trennen:** Falls ein einzelner Dienst künftig ohne VPN erreichbar sein soll (z. B. geteilte Immich-Alben), niemals direkt per Port-Forwarding freigeben, sondern nur über abgesicherten Reverse Proxy / Tunnel + starke Passwörter / 2FA

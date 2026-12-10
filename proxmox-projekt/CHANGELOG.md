@@ -4,6 +4,45 @@ Alle relevanten Infrastruktur-, Konfigurations-, Container- und Dokumentationsä
 
 ---
 
+## 2026-12-10
+
+### Geändert & Dokumentation
+- **Health-Logger dynamisch erweitert (`pve-health-logger.service`):** [`scripts/pve-health-logger.sh`](./scripts/pve-health-logger.sh) (auf `pve1` unter `/usr/local/sbin/pve-health-logger.sh`) erkennt nun **alle laufenden LXCs automatisch** über `/sys/fs/cgroup/lxc/[0-9]*` (aktuell `105`, `106`, `107`, `108` – künftige Container wie `104`/`109` erscheinen ohne Anpassung) und prüft zusätzlich den Mount **`/mnt/pve/data-1tb`**. [`docs/00-proxmox-host.md`](./docs/00-proxmox-host.md) aktualisiert.
+- **Dokumentation abgeglichen:** [`checkliste.md`](./checkliste.md), [`CONTEXT.md`](./CONTEXT.md), [`docs/00-proxmox-host.md`](./docs/00-proxmox-host.md) und `CHANGELOG.md` auf den aktuellen Produktionsstand (`64 GB RAM`, `1 TB NVMe`, `LXC 105` & `LXC 107` aktiv) gebracht.
+
+### Migration abgeschlossen: Paperless-ngx + Scanner-Samba → `LXC 105` (`192.168.178.5`)
+- **`LXC 105` (`paperless`) angelegt:** Unprivileged Debian 12 + Docker `29.10.1` + Compose `v5.8.1` + Samba, **4 GB RAM**, 4 vCPUs, 24 GB Disk auf `local-lvm`, feste IP `192.168.178.5/24`, `onboot=1`.
+- **Exakte Pfade & Daten migriert:** `/home/markus/paperless-ngx/` (`docker-compose.yml`, `docker-compose.env`, `.env`, `export/`), `/home/markus/paperless-data`, `/home/markus/samba-share` sowie Docker-Volume `paperless_data` von `raspi5` übernommen.
+- **Architektur-saubere DB-Migration (ARM64 → AMD64):** Konsistenter `pg_dump` (`postgres:18`, `2,0 MB` gz) auf `raspi5` erstellt und mit `ON_ERROR_STOP=1` in `LXC 105` eingespielt (`112` Dokumente).
+- **Scanner-Samba (`[SCANNER]`):** `smbd` mit `min protocol = NT1` auf `/home/markus/samba-share` eingerichtet und Samba-Passwort-Hash für `markus` (UID `1000`) 1:1 von `raspi5` importiert (am Netzwerkscanner muss nur noch die Ziel-IP auf `192.168.178.5` geändert werden).
+- **Cutover:** Alle 5 Paperless-Container auf `raspi5` gestoppt & auf `--restart=no` gesetzt (Daten bleiben als Fallback erhalten).
+- **Scanner & Mac-mini-Backup verifiziert:** Epson ES-580W auf `\\192.168.178.5\SCANNER` umgestellt & Test-Scan erfolgreich importiert (`113` Dokumente); täglicher Backup-Job (`03:45` Uhr) auf den Mac mini per LaunchAgent `de.homelab.paperless-backup` + [`scripts/sync-paperless-to-mac.sh`](./scripts/sync-paperless-to-mac.sh) eingerichtet & live getestet (`~/Backups-Proxmox/paperless/`: `db/` 14 Tage, `export/`, `media/`, `config/` in `15 s`).
+
+### Migration abgeschlossen: Immich → `LXC 107` (`192.168.178.7`)
+- **`LXC 107` (`immich`) angelegt:** Unprivileged Debian 12 + Docker `29.10.1` + Compose `v5.8.1`, **12 GB RAM**, 4 vCPUs, 32 GB Disk auf `local-lvm`, feste IP `192.168.178.7/24`, `onboot=1`, Intel iGPU (`/dev/dri/renderD128` + `card1`, per `vainfo` verifiziert).
+- **Exakte Bind-Mounts (`1 TB NVMe`, `backup=0`, UID `100000:100000`):** `/mnt/pve/data-1tb/immich/extbilder` → `/home/markus/extbilder` (`202,2 GB`, `60.189` Dateien) und `/mnt/pve/data-1tb/immich/library` → `/opt/stacks/immich/library` (`84,9 GB`, `113.158` Dateien); PostgreSQL auf `256 GB NVMe` (`/opt/stacks/immich/postgres`).
+- **Vorab-Sync & Cutover:** `--dry-run` fehlerfrei → Vorab-Sync (`~287 GB` in `52 Min.` bei `90–97 MB/s`) → Immich auf `raspi5` gestoppt *(Daten als Fallback belassen)* → finaler Delta-Sync + `pg_dumpall` (`360 MB` gz) → Restore in `LXC 107` (`54.600` Assets).
+- **Verifiziert:** **Immich `v3.4.2`** (`http://192.168.178.7:2283`, `/api/server/ping` → `pong`, inkl. Intel iGPU `/dev/dri:/dev/dri`) und **`immich_power_tools`** (`http://192.168.178.7:8001`, `HTTP 200`) laufen komplett `healthy`.
+- **Immich-DB-Backup → Mac mini & `raspi5`-Aufräumen:**
+  - Neuer täglicher Backup-Job (`03:30` Uhr) auf dem Mac mini per LaunchAgent `de.homelab.immich-db-backup` + [`scripts/sync-immich-db-to-mac.sh`](./scripts/sync-immich-db-to-mac.sh) eingerichtet & live getestet (`~/Backups-Proxmox/immich-db/dumps/` + `config/`, `5,7 GB` in `52 s` bei `116 MB/s`).
+  - Auf `raspi5`: alle 5 Immich-Container dauerhaft auf `--restart=no` gesetzt (bleiben auch nach Neustart gestoppt) und alte `backup_to_mac`-Cronjobs in der Root-Crontab auskommentiert.
+
+---
+
+## 2026-12-09
+
+### Hardware-Upgrade & Erweiterung (`pve1`)
+- **Stabilitätsmeilenstein:** Vor dem geplanten Umbau lief `pve1` **5 Tage, 18 Min.** durchgehend stabil (`load 0,08`, `0` Hardwarefehler).
+- **RAM-Vollausbau auf `64 GB` (`62 GiB` nutzbar):** `2 × 32 GB` DDR4-2666 SO-DIMM (Micron `16ATF4G64HZ-3G2F1` + Corsair `CMSX32GX4M1A3200C22`, `2667 MT/s`, Dual-Channel) verbaut & per `dmidecode`/`rasdaemon` fehlerfrei verifiziert; Wärmeleitpaste erneuert.
+- **2. NVMe-SSD eingebunden (`/mnt/pve/data-1tb`):** Neue **Samsung SSD 990 1TB** (`nvme0n1p1`, GPT, `ext4`, Label `data-1tb`, UUID `69f2bd69-2761-4140-baf9-73d999ceb30a`, `916 GiB`) formatiert und per UUID (`defaults,noatime`) dauerhaft in `/etc/fstab` gemountet (Backup von `/etc/fstab` vorher erstellt, [`config/proxmox/fstab.example`](./config/proxmox/fstab.example) aktualisiert).
+- **RAM-Limits auf Phase-2-Zielwerte erhöht:**
+  - `VM 103` (`homeassistant`): `2048 MB` → **`4096 MB`** (neu gestartet & verifiziert)
+  - `LXC 106` (`jellyfin`): `2048 MB` → **`4096 MB`**
+  - `LXC 108` (`audiobookshelf`): `768 MB` → **`2048 MB`**
+- **Dokumentation aktualisiert:** [`CONTEXT.md`](./CONTEXT.md), [`TODO.md`](./TODO.md), [`docs/00-proxmox-host.md`](./docs/00-proxmox-host.md), [`docs/01-homeassistant.md`](./docs/01-homeassistant.md), [`docs/04-jellyfin.md`](./docs/04-jellyfin.md) und [`docs/06-audiobookshelf.md`](./docs/06-audiobookshelf.md).
+
+---
+
 ## 2026-12-07
 
 ### Neu eingerichtet (Monitoring & Alarme – Punkt 1 komplett)

@@ -14,7 +14,7 @@
 | **Image / Version** | Home Assistant OS `18.4` (`haos_ova-18.4.qcow2.xz`) | Laufend via HAOS-Updater |
 | **Maschine / BIOS** | `q35` / `OVMF` (UEFI, `pre-enrolled-keys=0`) | unverändert |
 | **CPU** | 2 Kerne (`host`) | 2–4 Kerne (`host`) |
-| **RAM** | **2048 MB** (`balloon: 0`) | **4096 MB** (`balloon: 0`) |
+| **RAM** | **4096 MB** (`balloon: 0`) | **4096 MB** (`balloon: 0`) |
 | **System-Disk** | `local-lvm:vm-103-disk-1` (32 GB, `virtio-scsi-single`, `discard=on,ssd=1`) | unverändert |
 | **EFI-Disk** | `local-lvm:vm-103-disk-0` (4 MB, `pre-enrolled-keys=0`) | unverändert |
 | **Netzwerk** | `virtio` auf `vmbr0`, MAC `BC:24:11:2E:63:1C` | unverändert |

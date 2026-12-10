@@ -1,9 +1,10 @@
 # Handbuch: Immich (`LXC 107`)
 
-> **Status:** Geplant (Phase 2 – **erst nach Einbau von 32/64 GB RAM & 1-TB-NVMe!**)  
+> **Status:** Produktiv / Aktiv *(migriert von `raspi5` am `10.12.2026`)*  
 > **CTID / Hostname:** `LXC 107` (`immich`)  
-> **Geplante IP:** `192.168.178.7/24` (Gateway `192.168.178.1`)  
-> **Quellsystem:** Raspberry Pi 5 (`192.168.178.11` / `raspi5`)  
+> **IP-Adresse:** `192.168.178.7/24` (Gateway `192.168.178.1`)  
+> **Web-UI:** `http://192.168.178.7:2283` · **Power Tools:** `http://192.168.178.7:8001`  
+> **Quellsystem (Fallback):** Raspberry Pi 5 (`192.168.178.11` / `raspi5`, Immich-Container gestoppt, Daten unverändert)  
 > **Repo-Referenzen:** [`compose/immich/docker-compose.yml`](../compose/immich/docker-compose.yml), [`compose/immich/.env.example`](../compose/immich/.env.example), [`scripts/backup-immich-db.sh`](../scripts/backup-immich-db.sh), [`scripts/sync-immich.sh`](../scripts/sync-immich.sh)
 
 ---
@@ -67,8 +68,9 @@ ssh pve 'pct exec 107 -- bash -c "cd /opt/stacks/immich && docker compose pull &
 > **Wichtige Grundregel:** Immich besteht aus **PostgreSQL-Datenbank** + **Mediendateien (~271 GiB+)**. Nur beides zusammen ergibt ein konsistentes Backup!
 
 1. **PostgreSQL-Datenbank-Dump (täglich, automatisiert):**
-   - [ ] Immich-interne DB-Backups (`library/backups/`) und/oder [`scripts/backup-immich-db.sh`](../scripts/backup-immich-db.sh) einrichten
-   - [ ] Ziel & Retention: `<TODO: z. B. letzte 14 Dumps auf NAS>`
+   - [x] Immich-interne DB-Backups (`03:00` Uhr nach `/opt/stacks/immich/library/backups/`, letzte 15 Dumps) laufen automatisch weiter
+   - [x] Täglicher Sync auf den Mac mini um `03:30` Uhr via LaunchAgent `de.homelab.immich-db-backup` ([`scripts/sync-immich-db-to-mac.sh`](../scripts/sync-immich-db-to-mac.sh)) → `~/Backups-Proxmox/immich-db/` (`dumps/` + `config/docker-compose.yml` & `.env`, Log: `~/Library/Logs/immich-db-backup.log`)
+   - [ ] Optional zusätzlich Kopie der DB-Dumps aufs NAS (mit Punkt 5)
 2. **Proxmox `vzdump` auf NAS (LXC-System, Compose, DB):**
    - [ ] `LXC 107` in automatischen NAS-Backup-Job (`<TODO: Storage-ID>`) aufnehmen
    - [ ] Große Medien-Bind-Mounts (`mp0`/`mp1` auf 1-TB-NVMe) erhalten `backup=0` und werden dediziert per `rsync`/NAS-Sync gesichert, damit `vzdump` klein und schnell bleibt

@@ -2,18 +2,18 @@
 set -u
 LOG="/var/log/pve-health.log"
 
-lxc_mem() {
-  local id="$1"
-  local dir="/sys/fs/cgroup/lxc/${id}"
-  if [ -r "$dir/memory.current" ]; then
-    local cur max sw
-    cur=$(( $(cat "$dir/memory.current" 2>/dev/null || echo 0) / 1048576 ))
-    max=$(( $(cat "$dir/memory.max" 2>/dev/null || echo 0) / 1048576 ))
-    sw=$(( $(cat "$dir/memory.swap.current" 2>/dev/null || echo 0) / 1048576 ))
-    printf '%s/%sMB(sw:%sMB)' "$cur" "$max" "$sw"
-  else
-    printf 'stopped'
-  fi
+all_lxc_mem() {
+  local out="" dir id cur max sw
+  for dir in $(ls -d /sys/fs/cgroup/lxc/[0-9]* 2>/dev/null | sort -V); do
+    if [ -r "$dir/memory.current" ]; then
+      id=$(basename "$dir")
+      cur=$(( $(cat "$dir/memory.current" 2>/dev/null || echo 0) / 1048576 ))
+      max=$(( $(cat "$dir/memory.max" 2>/dev/null || echo 0) / 1048576 ))
+      sw=$(( $(cat "$dir/memory.swap.current" 2>/dev/null || echo 0) / 1048576 ))
+      out="${out}${out:+ | }lxc${id}=${cur}/${max}MB(sw:${sw}MB)"
+    fi
+  done
+  printf '%s' "${out:-lxc=none}"
 }
 
 vm_ha_status() {
@@ -45,14 +45,14 @@ while true; do
   done
 
   USB_MNT=$(findmnt -n -o SOURCE /mnt/usb5tb 2>/dev/null || echo "UNMOUNTED")
+  DATA_MNT=$(findmnt -n -o SOURCE /mnt/pve/data-1tb 2>/dev/null || echo "UNMOUNTED")
   TOP_PROC=$(ps -eo comm,%cpu,%mem --no-headers --sort=-%cpu | head -n 1 | awk '{print $1"("$2"%cpu,"$3"%mem)"}')
 
   VM103=$(vm_ha_status)
-  LXC106=$(lxc_mem 106)
-  LXC108=$(lxc_mem 108)
+  LXCS=$(all_lxc_mem)
 
-  printf '%s | load=%s | mem=%s | swap=%s | cpu=%s | usb=%s | vm103=%s | lxc106=%s | lxc108=%s | top=%s\n' \
-    "$TS" "$LOAD" "$MEM" "$SWAP" "$CPU_T" "$USB_MNT" "$VM103" "$LXC106" "$LXC108" "$TOP_PROC" >> "$LOG"
+  printf '%s | load=%s | mem=%s | swap=%s | cpu=%s | usb=%s | data1tb=%s | vm103=%s | %s | top=%s\n' \
+    "$TS" "$LOAD" "$MEM" "$SWAP" "$CPU_T" "$USB_MNT" "$DATA_MNT" "$VM103" "$LXCS" "$TOP_PROC" >> "$LOG"
   sync "$LOG"
   sleep 30
 done

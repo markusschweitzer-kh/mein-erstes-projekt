@@ -12,7 +12,7 @@
 - **Gerät:** HP EliteDesk 800 G5 Mini (BIOS `R21 Ver. 02.21.01` vom `30.08.2024`, Original-Netzteil HP `L39752-001` 65 W)
   - **BIOS-Anpassungen (Power Management):** `Runtime Power Management = Disabled`, `Extended Idle Power States = Disabled` (Stabilitäts-Fix für Proxmox/Linux)
 - **CPU:** Intel Core i5-9500T (6 Kerne, Intel UHD Graphics 630 / Quick Sync)
-- **RAM:** Aktuell `7,5 GiB` (`2 × 4 GB` Samsung DDR4-2666 `M471A5244CB0-CTD`, Non-ECC) – *Upgrade auf 32 GB / 64 GB DDR4-2666+ in Phase 2*
+- **RAM:** **`62 GiB` (`64 GB`)** (`2 × 32 GB` DDR4-2666 SO-DIMM Non-ECC, Dual-Channel: Micron `16ATF4G64HZ-3G2F1` + Corsair `CMSX32GX4M1A3200C22`, `2667 MT/s`) – *Upgrade am `09.12.2026` eingebaut*
 - **Proxmox VE:** `pve-manager/8.4.21` (Kernel `6.8.12-43-pve`)
 - **Netzwerk:** `vmbr0` über `eno1`, IP `192.168.178.2/24`, Gateway `192.168.178.1`
 - **Intel iGPU (`/dev/dri`):**
@@ -23,9 +23,9 @@
 
 | Gerät / Storage | Größe | Verwendung | Mount / Proxmox-ID |
 | :--- | :--- | :--- | :--- |
-| **WDC PC SN520 NVMe** (`nvme0n1`, Slot 1) | 256 GB | Proxmox OS, ISOs/Templates, VM/LXC-Disks, Datenbanken | `local` (dir, ~68 GiB), `local-lvm` (lvmthin, ~141,6 GiB) |
+| **WDC PC SN520 NVMe** (`nvme1n1`, Slot 1) | 256 GB | Proxmox OS, ISOs/Templates, VM/LXC-Disks, Datenbanken | `local` (dir, ~68 GiB), `local-lvm` (lvmthin, ~141,6 GiB) |
 | **Seagate BUP Portable** (`sda1`, USB 3.0) | 4,6 TB (`ext4`, Label `usb5tb`) | Jellyfin-Mediathek (`/mnt/usb5tb/jellyfin`) & Audiobookshelf (`/mnt/usb5tb/audiobookshelf`) | `/mnt/usb5tb` per UUID `67f25a8c-6d24-4757-9ed5-155f15ab18ea` |
-| **1 TB M.2 NVMe** *(Phase 2, Slot 2)* | 1 TB | Immich (`library` + `extbilder`) & Paperless-Daten | `/mnt/pve/data-1tb` *(geplant)* |
+| **Samsung SSD 990 1TB** (`nvme0n1p1`, Slot 2) | 1 TB (`916 GiB`, `ext4`, Label `data-1tb`) | Immich (`library` + `extbilder`) & Paperless-Daten | `/mnt/pve/data-1tb` per UUID `69f2bd69-2761-4140-baf9-73d999ceb30a` |
 | **Samsung Portable SSD T7** *(Phase 2)* | 1 TB | Abnehmbares Offline-Backup-Medium | Extern / manuell gemountet *(geplant)* |
 
 ### ID- & IP-Schema (`10x` = `.x`)
@@ -35,9 +35,9 @@
 | `pve` | Proxmox VE Host | Host | `192.168.178.2` | Aktiv |
 | `103` | Home Assistant OS | VM | `192.168.178.3` | Aktiv |
 | `104` | Pi-hole | LXC | `192.168.178.4` | Geplant (Phase 1) |
-| `105` | Paperless-ngx + SMB | LXC | `192.168.178.5` | Geplant (Phase 1) |
+| `105` | Paperless-ngx + SMB | LXC | `192.168.178.5` | Aktiv |
 | `106` | Jellyfin + SMB | LXC | `192.168.178.6` | Aktiv |
-| `107` | Immich | LXC | `192.168.178.7` | Geplant (Phase 2) |
+| `107` | Immich | LXC | `192.168.178.7` | Aktiv |
 | `108` | Audiobookshelf + SMB | LXC | `192.168.178.8` | Aktiv |
 
 ---
@@ -45,9 +45,10 @@
 ## 2. Wichtige Host-Konfigurationen
 
 - **`/etc/fstab`:** Referenzdatei im Repo unter [`config/proxmox/fstab.example`](../config/proxmox/fstab.example).
-  - Aktiver Eintrag für 5-TB-USB:
+  - Aktive Einträge für 5-TB-USB & 1-TB-NVMe:
     ```fstab
     UUID=67f25a8c-6d24-4757-9ed5-155f15ab18ea /mnt/usb5tb ext4 defaults,nofail,noatime,x-systemd.device-timeout=10 0 2
+    UUID=69f2bd69-2761-4140-baf9-73d999ceb30a /mnt/pve/data-1tb ext4 defaults,noatime 0 2
     ```
   - Vor jeder Änderung an `/etc/fstab` immer ein Backup ziehen: `cp -a /etc/fstab /etc/fstab.bak.$(date +%Y%m%d-%H%M%S)`.
 - **Container-Template:** `local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst`
@@ -61,7 +62,7 @@
 - **`intel-microcode`** (`3.20251111.1~deb12u1` via `non-free-firmware`) – aktiv (`0xfa`).
 - **`rasdaemon`** – protokolliert CPU-, RAM- (EDAC) und PCIe-AER-Hardwarefehler dauerhaft in SQLite.
 - **`lm-sensors`** – Temperaturen für alle 6 CPU-Kerne, Chipsatz und NVMe.
-- **`pve-health-logger.service`** (`/usr/local/sbin/pve-health-logger.sh`, Vorlage in [`scripts/pve-health-logger.sh`](../scripts/pve-health-logger.sh)) – schreibt alle 30 Sek. Host-Metriken (Load, RAM, Swap, CPU-Temp, USB-Mount, Top-Prozess) sowie Status/RAM/HTTP von **VM 103 (`homeassistant`)** und RAM/Swap von **LXC 106 (`jellyfin`)** & **LXC 108 (`audiobookshelf`)** mit `sync` nach `/var/log/pve-health.log` (7 Tage Logrotate in `/etc/logrotate.d/pve-health`).
+- **`pve-health-logger.service`** (`/usr/local/sbin/pve-health-logger.sh`, Vorlage in [`scripts/pve-health-logger.sh`](../scripts/pve-health-logger.sh)) – schreibt alle 30 Sek. Host-Metriken (Load, RAM, Swap, CPU-Temp, `/mnt/usb5tb` & `/mnt/pve/data-1tb`, Top-Prozess), Status/RAM/HTTP von **VM 103 (`homeassistant`)** sowie automatisch RAM/Swap **aller laufenden LXCs** (via `/sys/fs/cgroup/lxc/*`) mit `sync` nach `/var/log/pve-health.log` (7 Tage Logrotate in `/etc/logrotate.d/pve-health`).
 - **Home-Assistant-API-Monitoring:** Read-Only-Benutzer `hass@pve` (Rolle `PVEAuditor` auf `/`) mit API-Token `hass@pve!homeassistant` (Secret im Passwortmanager / in HA hinterlegt, nicht im Repo) – angebunden in `VM 103` über `dougiteixeira/proxmoxve` inkl. iPhone-Push-Alarm (`notify.mobile_app_ms_16pro`).
 - **Beszel Agent (`beszel-agent.service`):** `v0.21.2` auf Port `45876` (dedizierter System-User `beszel`), sendet Live- & Verlaufs-Metriken (CPU, RAM, NVMe, Temp, Netzwerk, Journal) an den **Beszel Hub** auf dem Mac mini (`http://192.168.178.116:8090`, LaunchAgent `de.homelab.beszel`) inkl. `ntfy`-Ausfall-Alarm.
 - **Externes Uptime-Monitoring (Mac mini):** **Uptime Kuma** (`v2.5.12`, `http://192.168.178.116:3001`, LaunchAgent `de.homelab.uptime-kuma`) prüft unabhängig von `pve1` alle 60 s `pve1:8006`, `VM 103 :80`, `LXC 106 :8096` und `LXC 108 :13378` mit `ntfy`-Push-Alarm aufs iPhone.

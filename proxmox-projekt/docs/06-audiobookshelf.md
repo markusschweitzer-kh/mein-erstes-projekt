@@ -16,7 +16,7 @@
 | **Typ / OS** | Unprivileged LXC, Debian 12 (`debian-12-standard_12.12-1_amd64.tar.zst`) | unverändert |
 | **Features** | `nesting=1,keyctl=1` (für Docker in unprivileged LXC) | unverändert |
 | **CPU** | 2 Kerne | 2 Kerne |
-| **RAM / Swap** | **768 MB** / 512 MB | **1024–2048 MB** / 512 MB |
+| **RAM / Swap** | **2048 MB** / 512 MB | **2048 MB** / 512 MB |
 | **System-Disk** | `local-lvm:vm-108-disk-0` (8 GB auf 256-GB-NVMe) | unverändert |
 | **Netzwerk** | `vmbr0`, statisch `192.168.178.8/24`, GW `192.168.178.1`, MAC `BC:24:11:E2:01:7C` | unverändert |
 | **Autostart** | `onboot: 1` | unverändert |
