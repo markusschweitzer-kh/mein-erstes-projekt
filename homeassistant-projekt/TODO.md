@@ -46,7 +46,7 @@
 - [ ] **Siemens Geschirrspüler (`SN43ES04TE`)** integrieren *(entdeckt via `home_connect` – Home-Connect-Konto / OAuth-App einrichten, z. B. für Fertig-Benachrichtigung)*
 - [ ] **Withings** integrieren *(entdeckt via `withings` – OAuth-Verknüpfung mit Withings-Konto)*
 - [ ] **Velux Gateway** integrieren *(je nach Modell: Velux Active `KIX 300` lokal über `HomeKit Device` oder `KLF 200` über native `velux`-Integration – Dachfenster, Rollläden & Raumklima-Sensoren)*
-- [ ] **Blink Kameras** integrieren *(offizielle HA-`blink`-Integration mit Blink-Konto & 2FA-PIN – Scharfschalten/Unscharfschalten, Bewegungserkennung, Batteriestatus & Snapshots)*
+- [x] **Blink Kameras** integriert *(offizielle HA-`blink`-Integration aktiv: Sync-Modul `blink M+Y` + 7 Kameras: `Gartenhaus`, `Solar`, `Hochbeet`, `Tor`, `Flur` Mini, `Bambu 3 D` Mini, `Wäsche` Mini – 50 Entitäten)*
 
 ---
 

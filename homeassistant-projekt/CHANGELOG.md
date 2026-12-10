@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** **Blink Kameras** über die offizielle HA-`blink`-Integration eingebunden (Status `loaded`, 50 Entitäten): Sync-Modul `blink M+Y` (`alarm_control_panel.blink_m_y`) sowie 7 Kameras (`Gartenhaus`, `Solar`, `Hochbeet`, `Tor`, Blink Mini `Flur`, `Bambu 3 D` in `Garage`, `Wäsche`).
+  - **Warum:** Zentrale Übersicht über Kameras, Scharfschaltung, Bewegungserkennung, Batteriestand und Snapshots in Home Assistant (auch als Baustein für das Wohnungs-Dashboard).
 - **Was:** **Müllkalender (AWB Bad Kreuznach)** über `Waste Collection Schedule` (`mampfes/hacs_waste_collection_schedule`, Quelle `awb_bad_kreuznach_de`) eingerichtet – inkl. Kalender-Entität (`calendar.waste_collection_schedule_awb_bad_kreuznach`), 5 Tonnen-Sensoren (`Bioabfall`, `Gelber Sack/Gelbe Tonne`, `Altpapier`, `Restabfall`, `Schadstoffsammlung`) sowie iPhone-Push-Automation **„Müllkalender: Vorabend-Erinnerung (18:00)“** (`notify.mobile_app_ms_16pro`).
   - **Warum:** Automatische, jahresübergreifende Abholungstermine ohne manuellen jährlichen `.ics`-Import plus rechtzeitige zusammengefasste Erinnerung am Vorabend.
 - **Was:** Stromtarif im **HA Energie-Dashboard** hinterlegt: Bezugspreis `0,356 €/kWh` (`35,6 ct`) und Einspeisevergütung `0,0786 €/kWh`.
