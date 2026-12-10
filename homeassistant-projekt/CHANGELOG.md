@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** Stromtarif im **HA Energie-Dashboard** hinterlegt: Bezugspreis `0,356 €/kWh` (`35,6 ct`) und Einspeisevergütung `0,0786 €/kWh`.
+  - **Warum:** Automatische Berechnung von täglichen, monatlichen und jährlichen Stromkosten sowie Einspeiseerlösen direkt in Home Assistant.
 - **Was:** Paket `sungrow_solar.yaml` auf `VM 103` (`/config/packages/sungrow_solar.yaml`) ausgerollt, `packages: !include_dir_named packages` in `/config/configuration.yaml` aktiviert (Backup als `configuration.yaml.bak-2026-12-10`), Konfiguration validiert (`valid`), HA Core neu gestartet und alle 23 Live-Sensoren verifiziert. Anschließend das **HA Energie-Dashboard** (`/energy`) per WebSocket-API vollständig konfiguriert (Netzbezug, Einspeisung, PV-Gesamterzeugung + beide `Forecast.Solar`-Prognosen SO/SW, Batterie Ladung & Entladung).
   - **Warum:** Vollautomatischer 24/7-Betrieb der lokalen Sungrow-`SH10RT-20`-Anbindung, des stündlichen 7-Tage-Wochenkalenders sowie dauerhafter Langzeit-Auswertung und Soll-vs.-Ist-Vergleich im HA Energie-Dashboard.
 - **Was:** Natives Home-Assistant-Paket [`config/packages/sungrow_solar.yaml`](./config/packages/sungrow_solar.yaml) für den **Sungrow `SH10RT-20`** (`192.168.178.189:502`, alle 19 Modbus-Register live verifiziert) + **Open-Meteo 7-Tage-Wochenkalender** erstellt und Live-Karte im Dashboard **`Sonne & Solar`** (`/sonne-solar`) ergänzt.
