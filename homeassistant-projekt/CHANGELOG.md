@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** **Eufy Security** komplett eingebunden: Add-on `Eufy Security WS` (`bropat/hassio-eufy-security-ws`, eigenes Eufy-Zweitkonto) + Custom-Integration `fuatakgun/eufy_security` verbunden (`402f1039-eufy-security-ws:3000`, Status `loaded`, 279 Entitäten). Dashboard **`Kameras`** (`/dashboard-kameras`) auf 2 Tabs erweitert (**Eufy:** HomeBase `T8030`, `Vordertür`, `Veranda`, `Wall Light Cam`, `Arbeitszimmer`, `KiZi` + Bewegungserkennung; **Blink:** alle 7 Blink-Kameras inkl. Snapshot-Buttons).
+  - **Warum:** Vollständige Integration des zweiten Kamerasystems inkl. HomeBase-Steuerung und Live-View direkt in Home Assistant, ohne Abmeldungen in der Eufy-Handy-App.
 - **Was:** Skript `script.blink_foto_aktualisieren` (`blink.trigger_camera` → `5 s` Pause → `homeassistant.update_entity`) angelegt und direkt unter jeder der 7 Kameras im Dashboard **`Kameras`** (`/dashboard-kameras`) einen 1-Klick-Button **„📸 Neues Foto“** ergänzt.
   - **Warum:** Blink liefert in Home Assistant technisch bedingt keinen Live-Videostream, sondern gecachte Vorschaubilder – mit dem Button lässt sich pro Kamera jederzeit in ~5 Sekunden ein aktueller Snapshot anfordern.
 - **Was:** Neues Seitenleisten-Dashboard **`Kameras`** (`/dashboard-kameras`) in Home Assistant angelegt:
