@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** Add-on **`go2rtc`** (`AlexxIT/hassio-addons`, Ports `1984` & `8554`) aktiviert, Eufy-P2P-Livestream erfolgreich verifiziert (`camera.wall_light_cam` → `streaming` in ~2 Sek.) und im Dashboard **`Kameras`** (`/dashboard-kameras`) unter jeder der 5 Eufy-Kameras **„▶️ Live starten“** / **„⏹️ Stoppen“**-Buttons ergänzt (`camera_view: live`).
+  - **Warum:** Zuverlässiges Live-Video-Streaming aller Eufy-Kameras direkt im HA-Dashboard auf Knopfdruck, ohne Akku-Kameras (`Veranda`, `Vordertür`) im Leerlauf leerzusaugen.
 - **Was:** **Eufy Security** komplett eingebunden: Add-on `Eufy Security WS` (`bropat/hassio-eufy-security-ws`, eigenes Eufy-Zweitkonto) + Custom-Integration `fuatakgun/eufy_security` verbunden (`402f1039-eufy-security-ws:3000`, Status `loaded`, 279 Entitäten). Dashboard **`Kameras`** (`/dashboard-kameras`) auf 2 Tabs erweitert (**Eufy:** HomeBase `T8030`, `Vordertür`, `Veranda`, `Wall Light Cam`, `Arbeitszimmer`, `KiZi` + Bewegungserkennung; **Blink:** alle 7 Blink-Kameras inkl. Snapshot-Buttons).
   - **Warum:** Vollständige Integration des zweiten Kamerasystems inkl. HomeBase-Steuerung und Live-View direkt in Home Assistant, ohne Abmeldungen in der Eufy-Handy-App.
 - **Was:** Skript `script.blink_foto_aktualisieren` (`blink.trigger_camera` → `5 s` Pause → `homeassistant.update_entity`) angelegt und direkt unter jeder der 7 Kameras im Dashboard **`Kameras`** (`/dashboard-kameras`) einen 1-Klick-Button **„📸 Neues Foto“** ergänzt.
