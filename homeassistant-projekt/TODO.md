@@ -45,12 +45,14 @@
 - [ ] **FRITZ!Box 7590 + 3× FRITZ!Repeater (`1200 AX`, `3000`, `1200`)** integrieren *(entdeckt via `fritz` / `fritzbox` – eigenen HA-Benutzer auf der FRITZ!Box anlegen für Netzwerk-Status, Traffic, Gäste-WLAN & Anwesenheit)*
 - [ ] **Siemens Geschirrspüler (`SN43ES04TE`)** integrieren *(entdeckt via `home_connect` – Home-Connect-Konto / OAuth-App einrichten, z. B. für Fertig-Benachrichtigung)*
 - [ ] **Withings** integrieren *(entdeckt via `withings` – OAuth-Verknüpfung mit Withings-Konto)*
+- [ ] **Velux Gateway** integrieren *(je nach Modell: Velux Active `KIX 300` lokal über `HomeKit Device` oder `KLF 200` über native `velux`-Integration – Dachfenster, Rollläden & Raumklima-Sensoren)*
+- [ ] **Blink Kameras** integrieren *(offizielle HA-`blink`-Integration mit Blink-Konto & 2FA-PIN – Scharfschalten/Unscharfschalten, Bewegungserkennung, Batteriestatus & Snapshots)*
 
 ---
 
 ## Stufe L – Größerer Aufwand *(~1–3 Std.)*
 
-- [ ] **Kameras** integrieren *(Modelle/Protokolle wie RTSP, ONVIF oder Hersteller-Integration klären; ggf. Stream-Optimierung über `go2rtc` / Frigate)*
+- [ ] **Weitere Kameras / Live-Streams** integrieren *(falls neben Blink weitere Kameras vorhanden sind: RTSP/ONVIF + ggf. Stream-Optimierung über `go2rtc` / Frigate)*
 - [ ] **Erweiterte Server-Diagnose („prüfe den server“) in Home Assistant einbinden:** Werte von `pve1`, die die Proxmox-API nicht liefert, als HA-Sensoren bereitstellen:
   - **Temperaturen (`lm-sensors`):** CPU (`Package id 0`), System-NVMe (`WDC SN520`) und Daten-NVMe (`Samsung 990 1TB`)
   - **Host-Mounts & Speicher:** Füllstand & Mount-Status von `/`, `/mnt/usb5tb` (5-TB-USB) und `/mnt/pve/data-1tb` (1-TB-NVMe)
