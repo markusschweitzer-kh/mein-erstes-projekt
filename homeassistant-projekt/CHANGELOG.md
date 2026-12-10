@@ -14,6 +14,17 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 
 ---
 
+## 2026-12-10
+
+### Dashboards & Solar-Vorschau
+- **Was:** Neues Seitenleisten-Dashboard **`Sonne & Solar`** (`/sonne-solar`) in Home Assistant angelegt:
+  - 7-Tage-Wochenkalender (Markdown-Karte) mit **Sonnenaufgang**, **Sonnenuntergang**, **erwarteten Sonnenstunden für Solar**, **Tageslichtdauer**, **Globalstrahlung (`kWh/m²`)** sowie Wochensumme & Tagesdurchschnitt.
+  - Ergänzt um `weather.home`-Tagesvorhersage, aktuellen Sonnenstand (`sun.sun`) und DWD-Warnstufen für Stadt Bad Kreuznach.
+  - Sensor-Vorlage `sensor.sonne_wochenvorschau` (Open-Meteo / DWD ICON-Modell, kostenlos & ohne API-Key) unter [`config/sonne-wochenkalender.yaml`](./config/sonne-wochenkalender.yaml) abgelegt und mit aktuellen Live-Daten vorbefüllt.
+  - **Warum:** Schneller 7-Tage-Überblick über Sonnenzeiten und erwartete Solar-Sonnenstunden (auch als Baustein für das spätere Wohnungs-Tablet).
+
+---
+
 ## 2026-12-09
 
 ### Grundkonfiguration, Backups & Integrationen (Stufe S)

@@ -20,6 +20,7 @@
 - [x] **Sonos** integriert *(bereits aktiv: `Arbeitszimmer PB` Playbar, `Arbeitszimmer 1` One, `Fernsehzimmer` Beam)*
 - [x] **Wetter** integriert *(`Met.no` für Vorhersage + **DWD Unwetterwarnungen** für `Stadt Bad Kreuznach` aktiv)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
+- [ ] **Wochenkalender „Sonne & Solar“ dauerhaft automatisieren:** Den `rest:`-Block aus [`config/sonne-wochenkalender.yaml`](./config/sonne-wochenkalender.yaml) einmalig in `/config/configuration.yaml` übernehmen *(Dashboard `/sonne-solar` ist bereits live und vorbefüllt; mit dem YAML-Block aktualisiert HA stündlich automatisch)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
 - [x] **Brother MFC-L3740CDW Drucker** integriert *(über `brother` / SNMP als `MFC-L3740CDW` aktiv – Tonerstände, Trommel & Seitenzähler)*
 - [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*

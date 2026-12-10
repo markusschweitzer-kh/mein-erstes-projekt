@@ -1,0 +1,26 @@
+# 7-Tage Wochenvorschau: Sonnenaufgang, Sonnenuntergang & erwartete Sonnenstunden (Solar)
+# Quelle: Open-Meteo (DWD ICON-Modell, kostenlos & ohne API-Key, Standort Bad Kreuznach)
+#
+# Einbindung in /config/configuration.yaml:
+#   Diesen Block an das Ende von /config/configuration.yaml anfügen
+#   und danach in Home Assistant unter Entwicklerwerkzeuge -> YAML -> „REST-Entitäten“ neu laden
+#   (oder HA einmal neu starten).
+
+rest:
+  - resource: "https://api.open-meteo.com/v1/forecast?latitude=49.7938&longitude=7.9696&daily=sunrise,sunset,daylight_duration,sunshine_duration,shortwave_radiation_sum,weather_code&timezone=Europe%2FBerlin&forecast_days=7&models=icon_seamless"
+    scan_interval: 3600
+    sensor:
+      - name: "Sonne Wochenvorschau"
+        unique_id: sonne_wochenvorschau_bad_kreuznach
+        value_template: "{{ (value_json.daily.sunshine_duration[0] / 3600) | round(1) }}"
+        unit_of_measurement: "h"
+        icon: mdi:weather-sunny
+        json_attributes_path: "$.daily"
+        json_attributes:
+          - time
+          - sunrise
+          - sunset
+          - daylight_duration
+          - sunshine_duration
+          - shortwave_radiation_sum
+          - weather_code
