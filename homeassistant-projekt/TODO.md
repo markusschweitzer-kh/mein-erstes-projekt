@@ -38,7 +38,7 @@
 - [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger einrichten + optional Push-Erinnerung am Vorabend)*
 - [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
 - [ ] **Fernzugriff-Konzept** klären & einrichten *(lokal only, VPN z. B. WireGuard über Fritz!Box, Reverse Proxy oder Nabu Casa)*
-- [ ] **Solaranlage (PV)** integrieren *(Wechselrichter-Hersteller/API klären; Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher ins Energie-Dashboard einbinden – Aufwand `M` bei vorhandener LAN-/Cloud-API, sonst `L`)*
+- [ ] **Solaranlage (Sungrow `9,56 kWp`) live integrieren** *(Wechselrichter-Live-Daten: Erzeugung, Eigenverbrauch, Einspeisung & ggf. Speicher via lokalem Modbus-TCP / `mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant` oder iSolarCloud ins Energie-Dashboard einbinden; **PV-Prognose** für 8 Module Südost `3,64 kWp` + 13 Module Südwest `5,92 kWp` läuft bereits über `Forecast.Solar`)*
 - [ ] **FRITZ!Box 7590 + 3× FRITZ!Repeater (`1200 AX`, `3000`, `1200`)** integrieren *(entdeckt via `fritz` / `fritzbox` – eigenen HA-Benutzer auf der FRITZ!Box anlegen für Netzwerk-Status, Traffic, Gäste-WLAN & Anwesenheit)*
 - [ ] **Siemens Geschirrspüler (`SN43ES04TE`)** integrieren *(entdeckt via `home_connect` – Home-Connect-Konto / OAuth-App einrichten, z. B. für Fertig-Benachrichtigung)*
 - [ ] **Withings** integrieren *(entdeckt via `withings` – OAuth-Verknüpfung mit Withings-Konto)*

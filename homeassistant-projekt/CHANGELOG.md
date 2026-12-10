@@ -17,6 +17,11 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** **Forecast.Solar** für die Sungrow-PV-Anlage (`9,56 kWp`, 21 Module) mit beiden Dachflächen eingerichtet (`30°` Standard-Dachneigung):
+  - **Südost** (`8` Module, `3,64 kWp`, Azimut `135°`)
+  - **Südwest** (`13` Module, `5,92 kWp`, Azimut `225°`)
+  - Dashboard **`Sonne & Solar`** (`/sonne-solar`) um eine Live-Prognose-Karte (Aktuell, Heute, Resttag & Morgen pro String + Gesamt in `kWh`) sowie eine `~PV (9,56 kWp)`-Spalte im 7-Tage-Wochenkalender erweitert.
+  - **Warum:** Konkrete Ertragsprognose in `kWh` für beide Dachflächen statt nur reiner Sonnenstunden, direkt sichtbar im Wochenkalender und als Basis fürs spätere Energie-Dashboard.
 - **Was:** Neues Seitenleisten-Dashboard **`Sonne & Solar`** (`/sonne-solar`) in Home Assistant angelegt:
   - 7-Tage-Wochenkalender (Markdown-Karte) mit **Sonnenaufgang**, **Sonnenuntergang**, **erwarteten Sonnenstunden für Solar**, **Tageslichtdauer**, **Globalstrahlung (`kWh/m²`)** sowie Wochensumme & Tagesdurchschnitt.
   - Ergänzt um `weather.home`-Tagesvorhersage, aktuellen Sonnenstand (`sun.sun`) und DWD-Warnstufen für Stadt Bad Kreuznach.
