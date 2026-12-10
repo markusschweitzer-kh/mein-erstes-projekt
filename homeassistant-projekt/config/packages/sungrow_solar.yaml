@@ -1,0 +1,322 @@
+# =============================================================================
+# Home Assistant Package: Sungrow SH10RT-20 (Modbus-TCP) & Sonne Wochenvorschau
+# =============================================================================
+# Standort: Bad Kreuznach | Wechselrichter: Sungrow SH10RT-20 (9,56 kWp + Batterie)
+# IP: 192.168.178.189 (MAC ec:62:60:ce:a7:37 – in FRITZ!Box fest zuweisen!)
+#
+# Langzeit-Speicherung:
+#   Alle Sensoren setzen `state_class: measurement` bzw. `total_increasing`.
+#   Home Assistant speichert diese Werte automatisch dauerhaft in den
+#   Langzeitstatistiken (Jahres-/Monats-/Tagesvergleiche & Energie-Dashboard).
+# =============================================================================
+
+# 1) 7-Tage Wochenvorschau (Open-Meteo / DWD ICON-Modell, stündlich)
+rest:
+  - resource: "https://api.open-meteo.com/v1/forecast?latitude=49.7938&longitude=7.9696&daily=sunrise,sunset,daylight_duration,sunshine_duration,shortwave_radiation_sum,weather_code&timezone=Europe%2FBerlin&forecast_days=7&models=icon_seamless"
+    scan_interval: 3600
+    sensor:
+      - name: "Sonne Wochenvorschau"
+        unique_id: sonne_wochenvorschau_bad_kreuznach
+        value_template: "{{ (value_json.daily.sunshine_duration[0] / 3600) | round(1) }}"
+        unit_of_measurement: "h"
+        icon: mdi:weather-sunny
+        state_class: measurement
+        json_attributes_path: "$.daily"
+        json_attributes:
+          - time
+          - sunrise
+          - sunset
+          - daylight_duration
+          - sunshine_duration
+          - shortwave_radiation_sum
+          - weather_code
+
+# 2) Sungrow SH10RT-20 Live-Daten per lokalem Modbus-TCP (Port 502)
+modbus:
+  - name: sungrow_sh10rt
+    type: tcp
+    host: 192.168.178.189
+    port: 502
+    timeout: 5
+    sensors:
+      # --- Live-Leistungen & Status (alle 15 Sek.) ---
+      - name: "Sungrow Running State"
+        unique_id: sungrow_running_state
+        slave: 1
+        address: 13000
+        input_type: input
+        data_type: uint16
+        scan_interval: 15
+
+      - name: "Sungrow PV Leistung"
+        unique_id: sungrow_pv_power
+        slave: 1
+        address: 5016
+        input_type: input
+        data_type: uint32
+        swap: word
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 15
+
+      - name: "Sungrow Hausverbrauch"
+        unique_id: sungrow_load_power
+        slave: 1
+        address: 13007
+        input_type: input
+        data_type: int32
+        swap: word
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 15
+
+      - name: "Sungrow Netzleistung Roh"
+        unique_id: sungrow_export_power_raw
+        slave: 1
+        address: 13009
+        input_type: input
+        data_type: int32
+        swap: word
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 15
+
+      - name: "Sungrow Batterie Leistung Roh"
+        unique_id: sungrow_battery_power_raw
+        slave: 1
+        address: 13021
+        input_type: input
+        data_type: uint16
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 15
+
+      - name: "Sungrow Batterie Ladestand"
+        unique_id: sungrow_battery_soc
+        slave: 1
+        address: 13022
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        scan_interval: 15
+
+      # --- Temperaturen & Batterie-Gesundheit (alle 60 Sek.) ---
+      - name: "Sungrow Wechselrichter Temperatur"
+        unique_id: sungrow_inverter_temp
+        slave: 1
+        address: 5007
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Sungrow Batterie Gesundheit"
+        unique_id: sungrow_battery_soh
+        slave: 1
+        address: 13023
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "%"
+        state_class: measurement
+        scan_interval: 300
+
+      - name: "Sungrow Batterie Temperatur"
+        unique_id: sungrow_battery_temp
+        slave: 1
+        address: 13024
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      # --- Tageszähler (alle 60 Sek.) ---
+      - name: "Sungrow PV Erzeugung heute"
+        unique_id: sungrow_daily_pv_generation
+        slave: 1
+        address: 13001
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Batterie Ladung heute"
+        unique_id: sungrow_daily_battery_charge
+        slave: 1
+        address: 13011
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Batterie Entladung heute"
+        unique_id: sungrow_daily_battery_discharge
+        slave: 1
+        address: 13025
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Netzbezug heute"
+        unique_id: sungrow_daily_grid_import
+        slave: 1
+        address: 13035
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Einspeisung heute"
+        unique_id: sungrow_daily_grid_export
+        slave: 1
+        address: 13044
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      # --- Gesamtzähler (Energie-Dashboard & Langzeit-Vergleich, alle 60 Sek.) ---
+      - name: "Sungrow PV Erzeugung gesamt"
+        unique_id: sungrow_total_pv_generation
+        slave: 1
+        address: 13002
+        input_type: input
+        data_type: uint32
+        swap: word
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Batterie Ladung gesamt"
+        unique_id: sungrow_total_battery_charge
+        slave: 1
+        address: 13012
+        input_type: input
+        data_type: uint32
+        swap: word
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Batterie Entladung gesamt"
+        unique_id: sungrow_total_battery_discharge
+        slave: 1
+        address: 13026
+        input_type: input
+        data_type: uint32
+        swap: word
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Netzbezug gesamt"
+        unique_id: sungrow_total_grid_import
+        slave: 1
+        address: 13036
+        input_type: input
+        data_type: uint32
+        swap: word
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "Sungrow Einspeisung gesamt"
+        unique_id: sungrow_total_grid_export
+        slave: 1
+        address: 13045
+        input_type: input
+        data_type: uint32
+        swap: word
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 60
+
+# 3) Abgeleitete Sensoren für übersichtliche Live-Anzeige
+template:
+  - sensor:
+      - name: "Sungrow Netzbezug aktuell"
+        unique_id: sungrow_grid_import_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >
+          {% set p = states('sensor.sungrow_netzleistung_roh') | float(0) %}
+          {{ (-p) | round(0) if p < 0 else 0 }}
+
+      - name: "Sungrow Einspeisung aktuell"
+        unique_id: sungrow_grid_export_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >
+          {% set p = states('sensor.sungrow_netzleistung_roh') | float(0) %}
+          {{ p | round(0) if p > 0 else 0 }}
+
+      - name: "Sungrow Batterie Leistung"
+        unique_id: sungrow_battery_power_signed
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >
+          {% set p = states('sensor.sungrow_batterie_leistung_roh') | float(0) %}
+          {% set st = states('sensor.sungrow_running_state') | int(0) %}
+          {% if (st | bitwise_and(2)) > 0 %}
+            {{ p | round(0) }}
+          {% elif (st | bitwise_and(4)) > 0 %}
+            {{ (-p) | round(0) }}
+          {% else %}
+            0
+          {% endif %}

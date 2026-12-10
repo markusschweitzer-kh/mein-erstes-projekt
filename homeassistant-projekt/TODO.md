@@ -20,7 +20,7 @@
 - [x] **Sonos** integriert *(bereits aktiv: `Arbeitszimmer PB` Playbar, `Arbeitszimmer 1` One, `Fernsehzimmer` Beam)*
 - [x] **Wetter** integriert *(`Met.no` für Vorhersage + **DWD Unwetterwarnungen** für `Stadt Bad Kreuznach` aktiv)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
-- [ ] **Wochenkalender „Sonne & Solar“ dauerhaft automatisieren:** Den `rest:`-Block aus [`config/sonne-wochenkalender.yaml`](./config/sonne-wochenkalender.yaml) einmalig in `/config/configuration.yaml` übernehmen *(Dashboard `/sonne-solar` ist bereits live und vorbefüllt; mit dem YAML-Block aktualisiert HA stündlich automatisch)*
+- [ ] **YAML-Paket `sungrow_solar.yaml` auf HA aktivieren:** [`config/packages/sungrow_solar.yaml`](./config/packages/sungrow_solar.yaml) nach `/config/packages/` kopieren und `packages: !include_dir_named packages` in `/config/configuration.yaml` eintragen *(aktiviert in einem Rutsch sowohl den stündlichen **7-Tage-Wochenkalender** als auch alle **19 Live-Modbus-Sensoren des Sungrow `SH10RT-20`** inkl. Langzeitstatistiken)*
 - [ ] **Proxmox-VE-Integration erweitern** *(wartet auf Migration von `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 107` Immich – danach in 5 Min. ergänzt)*
 - [x] **Brother MFC-L3740CDW Drucker** integriert *(über `brother` / SNMP als `MFC-L3740CDW` aktiv – Tonerstände, Trommel & Seitenzähler)*
 - [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*
@@ -38,10 +38,11 @@
 - [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger einrichten + optional Push-Erinnerung am Vorabend)*
 - [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
 - [ ] **Fernzugriff-Konzept** klären & einrichten *(lokal only, VPN z. B. WireGuard über Fritz!Box, Reverse Proxy oder Nabu Casa)*
-- [ ] **Solaranlage (Sungrow `SH10RT-20`, `9,56 kWp` + Batteriespeicher) live integrieren:**
-  - **Gefunden & verifiziert:** IP `192.168.178.189` (MAC `ec:62:60:ce:a7:37`), lokales **Modbus-TCP auf Port `502` ist offen!** (Device-Code `0x0E0E` = `SH10RT-20`; Live-Test erfolgreich: SoC & Tageserzeugung lesbar)
-  - In der FRITZ!Box feste IP `192.168.178.189` für MAC `ec:62:60:ce:a7:37` aktivieren
-  - Lokale Sungrow-Modbus-Integration einrichten (z. B. `Wingman3434/sungrow-shx-inverter-hacs` über HA Marketplace oder `mkaiser`-Modbus-Paket) & ins **HA Energie-Dashboard** einbinden *(PV-Prognose für 8 Module Südost `3,64 kWp` + 13 Module Südwest `5,92 kWp` läuft bereits über `Forecast.Solar`)*
+- [ ] **Solaranlage (Sungrow `SH10RT-20`, `9,56 kWp` + Batteriespeicher) abschließen:**
+  - [x] Gefunden & alle 19 Modbus-Register live verifiziert: IP `192.168.178.189` (MAC `ec:62:60:ce:a7:37`), Port `502`, Modell `SH10RT-20`
+  - [x] Natives HA-Paket [`config/packages/sungrow_solar.yaml`](./config/packages/sungrow_solar.yaml) mit Langzeitstatistiken (`state_class`) erstellt & Live-Karte im Dashboard `/sonne-solar` ergänzt
+  - [ ] In der FRITZ!Box feste IP `192.168.178.189` für MAC `ec:62:60:ce:a7:37` aktivieren
+  - [ ] Nach Aktivierung von `sungrow_solar.yaml` die 5 Gesamtzähler im **HA Energie-Dashboard** zuordnen (`PV gesamt`, `Netzbezug gesamt`, `Einspeisung gesamt`, `Batterie Ladung/Entladung gesamt`) + `Forecast.Solar` als Prognose hinterlegen
 - [ ] **FRITZ!Box 7590 + 3× FRITZ!Repeater (`1200 AX`, `3000`, `1200`)** integrieren *(entdeckt via `fritz` / `fritzbox` – eigenen HA-Benutzer auf der FRITZ!Box anlegen für Netzwerk-Status, Traffic, Gäste-WLAN & Anwesenheit)*
 - [ ] **Siemens Geschirrspüler (`SN43ES04TE`)** integrieren *(entdeckt via `home_connect` – Home-Connect-Konto / OAuth-App einrichten, z. B. für Fertig-Benachrichtigung)*
 - [ ] **Withings** integrieren *(entdeckt via `withings` – OAuth-Verknüpfung mit Withings-Konto)*
