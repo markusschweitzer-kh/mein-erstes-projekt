@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** **Müllkalender (AWB Bad Kreuznach)** über `Waste Collection Schedule` (`mampfes/hacs_waste_collection_schedule`, Quelle `awb_bad_kreuznach_de`) eingerichtet – inkl. Kalender-Entität (`calendar.waste_collection_schedule_awb_bad_kreuznach`), 5 Tonnen-Sensoren (`Bioabfall`, `Gelber Sack/Gelbe Tonne`, `Altpapier`, `Restabfall`, `Schadstoffsammlung`) sowie iPhone-Push-Automation **„Müllkalender: Vorabend-Erinnerung (18:00)“** (`notify.mobile_app_ms_16pro`).
+  - **Warum:** Automatische, jahresübergreifende Abholungstermine ohne manuellen jährlichen `.ics`-Import plus rechtzeitige zusammengefasste Erinnerung am Vorabend.
 - **Was:** Stromtarif im **HA Energie-Dashboard** hinterlegt: Bezugspreis `0,356 €/kWh` (`35,6 ct`) und Einspeisevergütung `0,0786 €/kWh`.
   - **Warum:** Automatische Berechnung von täglichen, monatlichen und jährlichen Stromkosten sowie Einspeiseerlösen direkt in Home Assistant.
 - **Was:** Paket `sungrow_solar.yaml` auf `VM 103` (`/config/packages/sungrow_solar.yaml`) ausgerollt, `packages: !include_dir_named packages` in `/config/configuration.yaml` aktiviert (Backup als `configuration.yaml.bak-2026-12-10`), Konfiguration validiert (`valid`), HA Core neu gestartet und alle 23 Live-Sensoren verifiziert. Anschließend das **HA Energie-Dashboard** (`/energy`) per WebSocket-API vollständig konfiguriert (Netzbezug, Einspeisung, PV-Gesamterzeugung + beide `Forecast.Solar`-Prognosen SO/SW, Batterie Ladung & Entladung).

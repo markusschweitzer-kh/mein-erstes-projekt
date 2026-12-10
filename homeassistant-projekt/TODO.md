@@ -35,7 +35,7 @@
 - [ ] **Benutzer, Berechtigungen & Namenskonventionen** festlegen *(Admin vs. Alltags-/Familienkonten, Personen-Entitäten, Geräte-Tracker, einheitliche Namen für Entitäten/Helfer/Automationen)*
 - [ ] **Funkprotokolle klären** *(Konzeptentscheidung: reichen WLAN + Hue Bridge oder werden Zigbee-Coordinator, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?)*
 - [ ] **Kalender** integrieren *(Anbieter klären, z. B. iCloud per App-Passwort/CalDAV oder Google Kalender via OAuth)*
-- [ ] **Müllkalender** integrieren *(z. B. `Waste Collection Schedule` für den lokalen Entsorger einrichten + optional Push-Erinnerung am Vorabend)*
+- [x] **Müllkalender** integriert *(`Waste Collection Schedule` mit Quelle `awb_bad_kreuznach_de` – Kalender + 5 Tonnen-Sensoren inkl. Jahreswechsel 2026→2027 & `18:00`-Uhr Vorabend-Push-Automation aufs iPhone aktiv)*
 - [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
 - [ ] **Fernzugriff-Konzept** klären & einrichten *(lokal only, VPN z. B. WireGuard über Fritz!Box, Reverse Proxy oder Nabu Casa)*
 - [x] **Solaranlage (Sungrow `SH10RT-20`, `9,56 kWp` + Batteriespeicher) vollständig integriert:**
