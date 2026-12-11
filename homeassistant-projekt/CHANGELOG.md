@@ -17,6 +17,8 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau
+- **Was:** **Proxmox-VE-Integration** (`proxmoxve_custom`) um `LXC 105` (`paperless`) und `LXC 107` (`immich`) erweitert (Status `on`, alle 4 Container `105`/`106`/`107`/`108` aktiv) sowie iPhone-Push-Automation **„Proxmox: Alarm bei Ausfall oder Neustart“** auf alle 4 Container ausgeweitet.
+  - **Warum:** Lückenlose Ausfall- und Wiederherstellungs-Überwachung aller aktuell laufenden Produktiv-Container auf `pve1`.
 - **Was:** Add-on **`go2rtc`** (`AlexxIT/hassio-addons`, Ports `1984` & `8554`) aktiviert, Eufy-P2P-Livestream erfolgreich verifiziert (`camera.wall_light_cam` → `streaming` in ~2 Sek.) und im Dashboard **`Kameras`** (`/dashboard-kameras`) unter jeder der 5 Eufy-Kameras **„▶️ Live starten“** / **„⏹️ Stoppen“**-Buttons ergänzt (`camera_view: live`).
   - **Warum:** Zuverlässiges Live-Video-Streaming aller Eufy-Kameras direkt im HA-Dashboard auf Knopfdruck, ohne Akku-Kameras (`Veranda`, `Vordertür`) im Leerlauf leerzusaugen.
 - **Was:** **Eufy Security** komplett eingebunden: Add-on `Eufy Security WS` (`bropat/hassio-eufy-security-ws`, eigenes Eufy-Zweitkonto) + Custom-Integration `fuatakgun/eufy_security` verbunden (`402f1039-eufy-security-ws:3000`, Status `loaded`, 279 Entitäten). Dashboard **`Kameras`** (`/dashboard-kameras`) auf 2 Tabs erweitert (**Eufy:** HomeBase `T8030`, `Vordertür`, `Veranda`, `Wall Light Cam`, `Arbeitszimmer`, `KiZi` + Bewegungserkennung; **Blink:** alle 7 Blink-Kameras inkl. Snapshot-Buttons).

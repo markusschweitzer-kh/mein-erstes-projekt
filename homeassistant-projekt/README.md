@@ -12,7 +12,7 @@ Zentrale Dokumentation, Aufgabenplanung, YAML-Pakete und Änderungsprotokoll fü
 | **IP-Adresse** | `192.168.178.3` (feste Router-Zuordnung per MAC `BC:24:11:2E:63:1C`) |
 | **Web-UI** | `http://homeassistant.local` bzw. `http://192.168.178.3` *(Port `80`)* |
 | **Software-Stand** | Home Assistant OS `18.4` · Home Assistant Core `2026.12.0` |
-| **Ressourcen** | `2` vCPUs, `2 GB` RAM *(Phase 1)*, `32 GB` Disk |
+| **Ressourcen** | `2` vCPUs, `4 GB` RAM *(nach RAM-Upgrade auf `pve1`)*, `32 GB` Disk |
 | **Backups** | Automatisch täglich `03:00` Uhr auf `hassio.local` (Aufbewahrung `7` Kopien, verschlüsselt) |
 | **Infrastruktur-Handbuch** | [`../proxmox-projekt/docs/01-homeassistant.md`](../proxmox-projekt/docs/01-homeassistant.md) |
 
