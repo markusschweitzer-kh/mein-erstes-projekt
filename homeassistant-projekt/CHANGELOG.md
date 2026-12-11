@@ -14,6 +14,14 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 
 ---
 
+## 2026-12-11
+
+### Proxmox-Monitoring
+- **Was:** **Proxmox-VE-Integration** (`proxmoxve_custom`) um `LXC 104` (`pihole`) erweitert (`binary_sensor.pve_lxc_104_pihole_status` = `on`) und die iPhone-Push-Automation **„Proxmox: Alarm bei Ausfall oder Neustart“** auf alle 5 Container (`104`, `105`, `106`, `107`, `108`) ausgeweitet.
+  - **Warum:** Vollständige Überwachung inkl. sofortiger Ausfallmeldung nun auch für den DNS-Server Pi-hole auf `pve1`.
+
+---
+
 ## 2026-12-10
 
 ### Dashboards & Solar-Vorschau

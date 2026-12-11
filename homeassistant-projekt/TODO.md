@@ -21,7 +21,7 @@
 - [x] **Wetter** integriert *(`Met.no` für Vorhersage + **DWD Unwetterwarnungen** für `Stadt Bad Kreuznach` aktiv)*
 - [x] **Schulferien RLP** (Rheinland-Pfalz) integriert *(über `remote_calendar` als `Schulferien RLP` mit `feiertage-deutschland.de` ICS-Feed)*
 - [x] **YAML-Paket `sungrow_solar.yaml` auf HA aktiviert:** Nach `/config/packages/sungrow_solar.yaml` ausgerollt, `packages: !include_dir_named packages` in `/config/configuration.yaml` aktiviert, `check_config` (`valid`) & Neustart durchgeführt *(alle 23 Live-Sensoren aktiv)*
-- [ ] **Proxmox-VE-Integration erweitern** *(`LXC 105` Paperless & `LXC 107` Immich bereits ergänzt inkl. Push-Alarm; nur noch `LXC 104` Pi-hole nach dessen Migration ergänzen)*
+- [x] **Proxmox-VE-Integration vollständig erweitert** *(alle 5 Produktiv-Container überwacht inkl. iPhone-Push-Alarm: `LXC 104` Pi-hole, `LXC 105` Paperless, `LXC 106` Jellyfin, `LXC 107` Immich, `LXC 108` Audiobookshelf)*
 - [x] **Brother MFC-L3740CDW Drucker** integriert *(über `brother` / SNMP als `MFC-L3740CDW` aktiv – Tonerstände, Trommel & Seitenzähler)*
 - [ ] **Apple TV 4 (Wohnzimmer) & 2× HomePod Mini (Arbeitszimmer, Schlafzimmer)** integrieren *(entdeckt via `apple_tv` – Medienstatus & Steuerung)*
 - [ ] **Samsung 55" OLED TV (`GQ55S90DAEXZG`)** integrieren *(entdeckt via `samsungtv` – am TV bestätigen)*
