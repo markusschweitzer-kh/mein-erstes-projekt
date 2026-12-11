@@ -16,6 +16,10 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 
 ## 2026-12-11
 
+### Dashboards & Energie-Echtzeit
+- **Was:** Frontend-Karte **`Power Flow Card Plus`** (`flixlix/power-flow-card-plus`) unter `/config/www/power-flow-card-plus.js` installiert, als Lovelace-Modul-Ressource registriert und ganz oben im Dashboard **`Sonne & Solar`** (`/sonne-solar`) mit allen Live-Sensoren des Sungrow `SH10RT-20` verknüpft (Solar, Speicher inkl. SoC, Netzbezug/-einspeisung, Hausverbrauch) – plus Hinweistext, dass `/energy` erst ~12 Min. nach der vollen Stunde aktualisiert.
+  - **Warum:** Animiertes Live-Energiefluss-Diagramm im 15-Sekunden-Takt wie in der iSolarCloud-App, als Echtzeit-Ergänzung zum stündlichen HA-Energie-Dashboard.
+
 ### Proxmox-Monitoring
 - **Was:** **Proxmox-VE-Integration** (`proxmoxve_custom`) um `LXC 104` (`pihole`) erweitert (`binary_sensor.pve_lxc_104_pihole_status` = `on`) und die iPhone-Push-Automation **„Proxmox: Alarm bei Ausfall oder Neustart“** auf alle 5 Container (`104`, `105`, `106`, `107`, `108`) ausgeweitet.
   - **Warum:** Vollständige Überwachung inkl. sofortiger Ausfallmeldung nun auch für den DNS-Server Pi-hole auf `pve1`.
