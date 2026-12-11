@@ -16,6 +16,10 @@ Chronologisches Protokoll aller Konfigurationsänderungen in umgekehrt chronolog
 
 ## 2026-12-11
 
+### Matter / Thread & Eve-Geräte
+- **Was:** Apple-Thread-Netzwerk (HomePod Minis) mit Home Assistant verknüpft und **Eve Weather (`20EBS9901`)** nach Matter-Upgrade per Multi-Admin eingebunden (20 Entitäten: Temperatur, Luftfeuchtigkeit, Luftdruck, Wettertrend, Batterie `85 %`, aktuell Bereich `Wohnzimmer`).
+  - **Warum:** Erstes erfolgreiches Matter-over-Thread-Gerät im parallelen Betrieb mit Apple Home – Nachweis, dass Eve-Geräte ohne zusätzliche Hardware lokal über Thread in Home Assistant funktionieren.
+
 ### Dashboards & Energie-Echtzeit
 - **Was:** Frontend-Karte **`Power Flow Card Plus`** (`flixlix/power-flow-card-plus`) unter `/config/www/power-flow-card-plus.js` installiert, als Lovelace-Modul-Ressource registriert und ganz oben im Dashboard **`Sonne & Solar`** (`/sonne-solar`) mit allen Live-Sensoren des Sungrow `SH10RT-20` verknüpft (Solar, Speicher inkl. SoC, Netzbezug/-einspeisung, Hausverbrauch) – plus Hinweistext, dass `/energy` erst ~12 Min. nach der vollen Stunde aktualisiert.
   - **Warum:** Animiertes Live-Energiefluss-Diagramm im 15-Sekunden-Takt wie in der iSolarCloud-App, als Echtzeit-Ergänzung zum stündlichen HA-Energie-Dashboard.

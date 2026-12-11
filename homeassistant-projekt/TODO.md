@@ -33,7 +33,7 @@
 
 - [ ] **Externes Backup-Ziel (NAS via SMB/NFS)** in Home Assistant einbinden *(NAS-Freigabe/User + Backup-Ziel in HA)*
 - [ ] **Benutzer, Berechtigungen & Namenskonventionen** festlegen *(Admin vs. Alltags-/Familienkonten, Personen-Entitäten, Geräte-Tracker, einheitliche Namen für Entitäten/Helfer/Automationen)*
-- [ ] **Funkprotokolle klären** *(Konzeptentscheidung: reichen WLAN + Hue Bridge oder werden Zigbee-Coordinator, Matter/Thread, Z-Wave oder Bluetooth-Proxies benötigt?)*
+- [ ] **Funkprotokolle & Eve/Matter-Geräte:** Thread-Anbindung über HomePod Minis steht (`Eve Weather 20EBS9901` als erstes Matter-over-Thread-Gerät erfolgreich eingebunden); weitere Eve-Steckdosen (`Eve Energy`) & Heizungsthermostate (`Eve Thermo`) schrittweise per Matter-Upgrade oder HomeKit einbinden
 - [ ] **Kalender** integrieren *(Anbieter klären, z. B. iCloud per App-Passwort/CalDAV oder Google Kalender via OAuth)*
 - [x] **Müllkalender** integriert *(`Waste Collection Schedule` mit Quelle `awb_bad_kreuznach_de` – Kalender + 5 Tonnen-Sensoren inkl. Jahreswechsel 2026→2027 & `18:00`-Uhr Vorabend-Push-Automation aufs iPhone aktiv)*
 - [ ] **Apple Home** einbinden *(HomeKit Bridge zum Durchreichen von HA-Geräten nach Apple Home und/oder HomeKit Device – Entitäten sauber filtern, damit Hue/Sonos nicht doppelt erscheinen)*
