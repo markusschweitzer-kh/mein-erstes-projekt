@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+._*
+
+# Obsidian (lokaler UI-Zustand & Cache)
+.trash/
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
