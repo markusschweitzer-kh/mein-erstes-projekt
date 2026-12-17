@@ -66,6 +66,33 @@
 
 ---
 
+## Incident #002 – Ausfall der täglichen Mac-mini-Backups (`Immich` & `Paperless`)
+
+- **Datum:** `11.12.2026` (`03:30`) – `15.12.2026` (`23:30` CET)
+- **Betroffenes System:** Mac mini LaunchAgents `de.homelab.immich-db-backup` (`03:30`) und `de.homelab.paperless-backup` (`03:45`)
+- **Ausmaß:** 5 aufeinanderfolgende tägliche Sync-Läufe (`11.12.`–`15.12.`) auf dem Mac mini fehlgeschlagen; letzter lokaler Stand war der `10.12.2026`. *(Die internen Immich-DB-Dumps auf `pve1` liefen durchgängig ohne Unterbrechung weiter.)*
+- **Status:** **Gelöst & verifiziert** (`15.12.2026`, `23:30` Uhr – beide LaunchAgents per `launchctl kickstart` mit Exit-Code `0` gelaufen)
+
+### Diagnose & Logs
+- `launchctl list` zeigte für beide Jobs Exit-Code **`126`**.
+- `~/Library/Logs/immich-db-backup.log` und `~/Library/Logs/paperless-backup.log` meldeten an 5 Tagen in Folge:
+  ```text
+  bash: /Users/markusschweitzer/Documents/git-markus/proxmox-projekt/scripts/sync-immich-db-to-mac.sh: Operation not permitted
+  bash: /Users/markusschweitzer/Documents/git-markus/proxmox-projekt/scripts/sync-paperless-to-mac.sh: Operation not permitted
+  ```
+- Die beiden `.plist`-Dateien verwiesen direkt auf die Skripte im Git-Repository unter `~/Documents/`.
+
+### Ursache & Maßnahmen
+- **Ursache:** macOS-TCC (Transparency, Consent, and Control) verweigert `launchd`-Hintergrundprozessen den Zugriff auf den geschützten Ordner `~/Documents/`.
+- **Maßnahmen (`15.12.2026`):**
+  - [x] [`scripts/sync-immich-db-to-mac.sh`](../scripts/sync-immich-db-to-mac.sh) und [`scripts/sync-paperless-to-mac.sh`](../scripts/sync-paperless-to-mac.sh) auf `v1.1.0` aktualisiert (inkl. Doku-/History-Verweis & Versionsausgabe im Log).
+  - [x] Laufzeitkopien außerhalb von `~/Documents/` unter `~/Backups-Proxmox/scripts/` abgelegt (`chmod 755`).
+  - [x] Beide LaunchAgents in `~/Library/LaunchAgents/` per `plutil` auf `~/Backups-Proxmox/scripts/...` umgestellt und via `launchctl bootout` / `bootstrap` neu geladen.
+  - [x] Beide Jobs via `launchctl kickstart` erfolgreich verifiziert (Exit `0`; Immich-Dumps `11.12.`–`15.12.` nachgezogen, Paperless-Vollbackup `20261215` erstellt).
+  - [x] Hinweis in [`docs/03-paperless.md`](./03-paperless.md) und [`docs/05-immich.md`](./docs/05-immich.md) ergänzt, dass bei Skript-Updates die Laufzeitkopie unter `~/Backups-Proxmox/scripts/` aktualisiert werden muss.
+
+---
+
 ## Vorlage für weitere Einträge
 
 ```markdown

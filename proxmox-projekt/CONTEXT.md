@@ -49,11 +49,11 @@ Konsolidierung bestehender Dienste von zwei Raspberry Pis auf einen zentralen Pr
 
 | # | Dienst | Typ | IP | RAM (aktiv / Ziel bei 64 GB) | Speicher-Zuordnung | Besonderheiten |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Home Assistant (HAOS)** | **VM 103** (OVMF/q35) | `192.168.178.3` | **4 GB** / 4 GB | `256 GB NVMe` (32 GB Disk) | `http://homeassistant.local` / `http://192.168.178.3` (Port 80), HAOS `18.4`, vollwertige VM für Add-ons (z. B. ESPHome, MQTT) |
-| 2 | **Pi-hole** | **LXC 104** (Debian) | `192.168.178.4` | **512 MB** / 512 MB | `256 GB NVMe` (8 GB Disk) | Ersetzt zweiten Raspi; feste IP / DNS-Fallback beachten |
-| 3 | **Paperless-ngx + SMB** | **LXC 105** (Debian + Docker) | `192.168.178.5` | **4 GB** / 4 GB | `256 GB NVMe` (System/DB) + `1 TB NVMe` (`/mnt/pve/data-1tb`) | Inkl. Samba-Server für Netzwerkscanner (`/home/markus/samba-share`) |
+| 1 | **Home Assistant (HAOS)** | **VM 103** (OVMF/q35) | `192.168.178.3` | **4 GB** / 4 GB | `256 GB NVMe` (32 GB Disk) | `http://homeassistant.local` (Port 80), `ssh ha`, HAOS `18.4` / Core `2026.12.2`, Proxmox-VE-Monitoring, Sungrow PV + Wallbox (`AC011E-01`) |
+| 2 | **Pi-hole** | **LXC 104** (Debian) | `192.168.178.4` | **512 MB** / 512 MB | `256 GB NVMe` (8 GB Disk) | `http://192.168.178.4/admin`, Pi-hole v6 (`order=1`), Conditional Forwarding `fritz.box`, aktiv in Fritz!Box |
+| 3 | **Paperless-ngx + SMB** | **LXC 105** (Debian + Docker) | `192.168.178.5` | **4 GB** / 4 GB | `256 GB NVMe` (24 GB Disk) | `http://192.168.178.5:28226`, `[SCANNER]`-Samba (`NT1`, Epson ES-580W), tägl. Mac-mini-Backup `03:45` |
 | 4 | **Jellyfin** | **LXC 106** (Debian / Docker) | `192.168.178.6` | **4 GB** / 4 GB | `256 GB NVMe` (System/Metadaten) + `5 TB USB` (Medien) | Intel Quick Sync (iGPU `/dev/dri`: `card1` + `renderD128`) durchreichen; Transcode-Cache auf Disk (nicht `/dev/shm`) |
-| 5 | **Immich** | **LXC 107** (Debian + Docker) | `192.168.178.7` | **8–12 GB** / 8–12 GB | `256 GB NVMe` (System/DB) + `1 TB NVMe` (`library` + `extbilder`) | Intel iGPU (`/dev/dri`) für Transcoding/ML; identische Host-Pfade mounten |
+| 5 | **Immich** | **LXC 107** (Debian + Docker) | `192.168.178.7` | **12 GB** / 12 GB | `256 GB NVMe` (32 GB Disk/DB) + `1 TB NVMe` (`library` + `extbilder`) | `http://192.168.178.7:2283` (`v3.4.2`) + Power Tools `:8001`, Intel iGPU `/dev/dri`, tägl. DB-Backup auf Mac mini `03:30` |
 | 6 | **Audiobookshelf + SMB** | **LXC 108** (Debian + Docker) | `192.168.178.8` | **2 GB** / 2 GB | `256 GB NVMe` (8 GB Disk) + `5 TB USB` (`/mnt/usb5tb/audiobookshelf`) | `http://192.168.178.8:13378`, eigener Hörbuch-/Podcast-Ordner & Finder-SMB (`backup=0`) |
 
 ---
@@ -72,7 +72,7 @@ Konsolidierung bestehender Dienste von zwei Raspberry Pis auf einen zentralen Pr
 
 ### Phase 1: Sofort umsetzbar (8 GB RAM + 256 GB NVMe + 5 TB USB)
 - [x] **VM 103 (Home Assistant OS)** (`192.168.178.3`) auf `local-lvm` anlegen und starten
-- [ ] **LXC 104 (Pi-hole)** (`192.168.178.4`) anlegen und Konfiguration vom Raspi migrieren
+- [x] **LXC 104 (Pi-hole)** (`192.168.178.4`) angelegt, per Teleporter von `192.168.178.20` migriert, Conditional Forwarding (`fritz.box`) aktiv & Fritz!Box-DNS umgestellt
 - [x] **LXC 105 (Paperless-ngx + Samba-Share)** (`192.168.178.5`) anlegen, Volumes/Daten/PostgreSQL-18-Dump vom Raspi 5 migrieren (`112` Dokumente, Port `28226`, `[SCANNER]`-Samba)
 - [x] **5-TB-USB-Platte** per UUID in `/etc/fstab` am Proxmox-Host mounten und **LXC 106 (Jellyfin)** (`192.168.178.6`) mit Intel iGPU einrichten
 - [x] **LXC 108 (Audiobookshelf + Hörbuch-Samba)** (`192.168.178.8`) mit eigenem Verzeichnis `/mnt/usb5tb/audiobookshelf` einrichten

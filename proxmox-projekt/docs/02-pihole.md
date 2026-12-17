@@ -1,10 +1,10 @@
 # Handbuch: Pi-hole (`LXC 104`)
 
-> **Status:** Geplant (Phase 1 – noch nicht angelegt)  
+> **Status:** Produktiv / Aktiv *(migriert von `192.168.178.20` am `11.12.2026`, Fritz!Box-DNS umgestellt, Conditional Forwarding für `fritz.box` aktiv)*  
 > **CTID / Hostname:** `LXC 104` (`pihole`)  
-> **Geplante IP:** `192.168.178.4/24` (Gateway `192.168.178.1`)  
-> **Geplante Web-UI:** `http://192.168.178.4/admin`  
-> **Quellsystem:** Zweiter Raspberry Pi (Ablösung per Teleporter-Backup)
+> **IP-Adresse:** `192.168.178.4/24` (Gateway `192.168.178.1`, Boot-Priorität `order=1`)  
+> **Web-UI:** `http://192.168.178.4/admin` *(Passwort 1:1 vom alten Raspi übernommen)*  
+> **Quellsystem (Reserve):** Zweiter Raspberry Pi (`192.168.178.20`, Teleporter-Backup vom `11.12.2026`)
 
 ---
 

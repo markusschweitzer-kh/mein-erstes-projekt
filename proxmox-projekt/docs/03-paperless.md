@@ -79,7 +79,8 @@ ssh pve 'pct exec 105 -- bash -c "systemctl status smbd --no-pager; testparm -s 
 > **Geplante Mehrfach-Sicherung (kritische Dokumente!):**
 
 1. **Paperless-Anwendungsexport (`document_exporter` + PostgreSQL-18-Dump → Mac mini):**
-   - [x] Täglicher automatischer Backup-Job um `03:45` Uhr via LaunchAgent `de.homelab.paperless-backup` + [`scripts/sync-paperless-to-mac.sh`](../scripts/sync-paperless-to-mac.sh) → `~/Backups-Proxmox/paperless/` (`db/` 14 Tage Retention, `export/`, `media/`, `config/` inkl. `docker-compose.env` & `smb.conf`, Log: `~/Library/Logs/paperless-backup.log`)
+   - [x] Täglicher automatischer Backup-Job um `03:45` Uhr via LaunchAgent `de.homelab.paperless-backup` → `~/Backups-Proxmox/paperless/` (`db/` 14 Tage Retention, `export/`, `media/`, `config/` inkl. `docker-compose.env` & `smb.conf`, Log: `~/Library/Logs/paperless-backup.log`)
+     - *Skript (`v1.1.0`):* Git-Quelle [`scripts/sync-paperless-to-mac.sh`](../scripts/sync-paperless-to-mac.sh), Laufzeitkopie unter `~/Backups-Proxmox/scripts/sync-paperless-to-mac.sh` (außerhalb von `~/Documents/` wegen macOS-TCC-Schutz für `launchd`; bei Änderungen erneut dorthin kopieren).
    - [x] Live-Test erfolgreich (`113/113` Dokumente, `2,0 MB` DB-Dump + `129 MB` Export + `127 MB` Media in `15 s`)
 2. **Proxmox `vzdump` auf NAS:**
    - [ ] `LXC 105` in automatischen NAS-Backup-Job (`<TODO: Storage-ID>`) aufnehmen

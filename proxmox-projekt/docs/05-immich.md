@@ -69,7 +69,8 @@ ssh pve 'pct exec 107 -- bash -c "cd /opt/stacks/immich && docker compose pull &
 
 1. **PostgreSQL-Datenbank-Dump (täglich, automatisiert):**
    - [x] Immich-interne DB-Backups (`03:00` Uhr nach `/opt/stacks/immich/library/backups/`, letzte 15 Dumps) laufen automatisch weiter
-   - [x] Täglicher Sync auf den Mac mini um `03:30` Uhr via LaunchAgent `de.homelab.immich-db-backup` ([`scripts/sync-immich-db-to-mac.sh`](../scripts/sync-immich-db-to-mac.sh)) → `~/Backups-Proxmox/immich-db/` (`dumps/` + `config/docker-compose.yml` & `.env`, Log: `~/Library/Logs/immich-db-backup.log`)
+   - [x] Täglicher Sync auf den Mac mini um `03:30` Uhr via LaunchAgent `de.homelab.immich-db-backup` → `~/Backups-Proxmox/immich-db/` (`dumps/` + `config/docker-compose.yml` & `.env`, Log: `~/Library/Logs/immich-db-backup.log`)
+     - *Skript (`v1.1.0`):* Git-Quelle [`scripts/sync-immich-db-to-mac.sh`](../scripts/sync-immich-db-to-mac.sh), Laufzeitkopie unter `~/Backups-Proxmox/scripts/sync-immich-db-to-mac.sh` (außerhalb von `~/Documents/` wegen macOS-TCC-Schutz für `launchd`; bei Änderungen erneut dorthin kopieren).
    - [ ] Optional zusätzlich Kopie der DB-Dumps aufs NAS (mit Punkt 5)
 2. **Proxmox `vzdump` auf NAS (LXC-System, Compose, DB):**
    - [ ] `LXC 107` in automatischen NAS-Backup-Job (`<TODO: Storage-ID>`) aufnehmen

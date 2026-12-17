@@ -34,7 +34,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `pve` | Proxmox VE Host | Host | `192.168.178.2` | Aktiv |
 | `103` | Home Assistant OS | VM | `192.168.178.3` | Aktiv |
-| `104` | Pi-hole | LXC | `192.168.178.4` | Geplant (Phase 1) |
+| `104` | Pi-hole | LXC | `192.168.178.4` | Aktiv |
 | `105` | Paperless-ngx + SMB | LXC | `192.168.178.5` | Aktiv |
 | `106` | Jellyfin + SMB | LXC | `192.168.178.6` | Aktiv |
 | `107` | Immich | LXC | `192.168.178.7` | Aktiv |
@@ -65,7 +65,7 @@
 - **`pve-health-logger.service`** (`/usr/local/sbin/pve-health-logger.sh`, Vorlage in [`scripts/pve-health-logger.sh`](../scripts/pve-health-logger.sh)) – schreibt alle 30 Sek. Host-Metriken (Load, RAM, Swap, CPU-Temp, `/mnt/usb5tb` & `/mnt/pve/data-1tb`, Top-Prozess), Status/RAM/HTTP von **VM 103 (`homeassistant`)** sowie automatisch RAM/Swap **aller laufenden LXCs** (via `/sys/fs/cgroup/lxc/*`) mit `sync` nach `/var/log/pve-health.log` (7 Tage Logrotate in `/etc/logrotate.d/pve-health`).
 - **Home-Assistant-API-Monitoring:** Read-Only-Benutzer `hass@pve` (Rolle `PVEAuditor` auf `/`) mit API-Token `hass@pve!homeassistant` (Secret im Passwortmanager / in HA hinterlegt, nicht im Repo) – angebunden in `VM 103` über `dougiteixeira/proxmoxve` inkl. iPhone-Push-Alarm (`notify.mobile_app_ms_16pro`).
 - **Beszel Agent (`beszel-agent.service`):** `v0.21.2` auf Port `45876` (dedizierter System-User `beszel`), sendet Live- & Verlaufs-Metriken (CPU, RAM, NVMe, Temp, Netzwerk, Journal) an den **Beszel Hub** auf dem Mac mini (`http://192.168.178.116:8090`, LaunchAgent `de.homelab.beszel`) inkl. `ntfy`-Ausfall-Alarm.
-- **Externes Uptime-Monitoring (Mac mini):** **Uptime Kuma** (`v2.5.12`, `http://192.168.178.116:3001`, LaunchAgent `de.homelab.uptime-kuma`) prüft unabhängig von `pve1` alle 60 s `pve1:8006`, `VM 103 :80`, `LXC 106 :8096` und `LXC 108 :13378` mit `ntfy`-Push-Alarm aufs iPhone.
+- **Externes Uptime-Monitoring (Mac mini):** **Uptime Kuma** (`v2.5.12`, `http://192.168.178.116:3001`, LaunchAgent `de.homelab.uptime-kuma`) prüft unabhängig von `pve1` alle 60 s alle 7 Dienste (`pve1:8006`, `VM 103 :80`, `LXC 104 :80`, `LXC 105 :28226`, `LXC 106 :8096`, `LXC 107 :2283`, `LXC 108 :13378`) mit `ntfy`-Push-Alarm aufs iPhone.
 
 ```bash
 # Status aller VMs, LXCs & Storage

@@ -44,10 +44,12 @@ ssh pve 'qm set 103 --memory 4096 && qm reboot 103'
 
 - **Updates:** Home Assistant Core, Supervisor, Operating System und Add-ons werden direkt in der HA-Weboberfläche (*Einstellungen → System → Updates*) eingespielt.
 - **Vor größeren Updates:** In Proxmox optional kurz einen Snapshot erstellen (`qm snapshot 103 pre-update`).
-- **Installierte Add-ons & Proxmox-Monitoring:**
-  - Add-on **`Terminal & SSH`** installiert.
+- **SSH-Zugang vom Mac mini (`ssh ha`):** Alias `ha` in `~/.ssh/config` (`root@192.168.178.3`, Key `~/.ssh/id_ed25519_proxmox`, Port `22` im Add-on `Terminal & SSH`) – ermöglicht direkte Config-Bearbeitung unter `/homeassistant/` sowie `ha core check && ha core restart`.
+- **Installierte Add-ons, Proxmox-Monitoring & Sungrow-Wallbox:**
+  - Add-on **`Terminal & SSH`** installiert (Port `22` + `authorized_keys` aktiv).
   - Über den nativen **HA Marketplace** *(seit HA 2026.11 Ersatz für HACS)* das Custom-Repository `https://github.com/dougiteixeira/proxmoxve` installiert und mit Read-Only-Token `hass@pve!homeassistant` verbunden (`Extended`-Schema, Präfix `pve`; überwacht `pve1`, `VM 103`, `LXC 106`, `LXC 108`, `local`, `local-lvm`).
   - Push-Automation **„Proxmox: Alarm bei Ausfall oder Neustart“** aktiv: benachrichtigt `notify.mobile_app_ms_16pro` bei Ausfall/Wiederherstellung der überwachten Container sowie nach einem `pve1`/HA-Neustart.
+  - **Sungrow PV & Wallbox (`AC011E-01`):** Modbus TCP `192.168.178.189:502` (`slave: 1` Wechselrichter + `slave: 3` Wallbox in `/homeassistant/packages/sungrow_solar.yaml`); Aufteilung Solar vs. Netz, Riemann-Integrale & Monats-/Jahres-Zähler in `/homeassistant/packages/sungrow_wallbox.yaml`; eigener Reiter **„Wallbox“** im Dashboard `Sonne / Solar` (`lovelace.sonne_solar`).
 
 ---
 

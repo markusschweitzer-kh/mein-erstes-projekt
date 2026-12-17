@@ -4,6 +4,41 @@ Alle relevanten Infrastruktur-, Konfigurations-, Container- und Dokumentationsä
 
 ---
 
+## 2026-12-15
+
+### Mac-mini-Backups (`Immich` & `Paperless`): TCC-Fix (`v1.1.0`) & LaunchAgents umgestellt
+- **Ursache behoben (Exit-Code `126` / `Operation not permitted` seit `11.12.2026`):** macOS-TCC blockiert `launchd`-Jobs beim Ausführen von Skripten direkt unter `~/Documents/` (siehe [`docs/incident-history.md`](./docs/incident-history.md), *Incident #002*).
+- **Skripte versioniert & dokumentiert (`v1.1.0`):** [`scripts/sync-immich-db-to-mac.sh`](./scripts/sync-immich-db-to-mac.sh) und [`scripts/sync-paperless-to-mac.sh`](./scripts/sync-paperless-to-mac.sh) um Versionsnummer (`v1.1.0`, inkl. Ausgabe im Backup-Log) sowie Doku-/History-Verweise ergänzt.
+- **Laufzeitkopie & LaunchAgents umgestellt:** Beide Skripte nach `~/Backups-Proxmox/scripts/` kopiert, `~/Library/LaunchAgents/de.homelab.immich-db-backup.plist` und `de.homelab.paperless-backup.plist` darauf umgestellt und per `launchctl bootstrap` neu geladen.
+- **Live-Test per `launchctl kickstart` bestanden (beide Exit `0`):**
+  - **Immich (`de.homelab.immich-db-backup`):** 5 fehlende Dumps (`11.12.`–`15.12.`, `1,91 GB` bei `~98 MB/s`) + Config nachgezogen.
+  - **Paperless (`de.homelab.paperless-backup`):** `113/113` Dokumente exportiert, `paperless-db-20261215.sql.gz` (`2,0 MB`), `export/` (`129 MB`), `media/` (`127 MB`), `config/` (`16 KB`) in `19 s` gesichert.
+- **Dokumentation aktualisiert:** [`docs/03-paperless.md`](./docs/03-paperless.md), [`docs/05-immich.md`](./docs/05-immich.md) und [`docs/incident-history.md`](./docs/incident-history.md) angepasst.
+
+---
+
+## 2026-12-12
+
+### Home Assistant (`VM 103`): Neues Raum-Klima-Dashboard (`dashboard-klima`)
+- Neues Seitenleisten-Dashboard **„Klima“** (`http://homeassistant.local/dashboard-klima`, `lovelace.dashboard_klima`) angelegt: dynamische Raum-Übersichtstabelle (nimmt neue Raum-Sensoren automatisch auf, inkl. Lüftungs-Bewertung), Detail-Karten für **Wohnzimmer** (`Eve Weather 20EBS9901`: Temperatur, Luftfeuchtigkeit, Luftdruck) sowie 24-Std.- und 7-Tage-Verlaufsdiagramme.
+
+---
+
+## 2026-12-11
+
+### Home Assistant (`VM 103`): Direkter SSH-Zugang (`ssh ha`) & Sungrow-Wallbox-Dashboard
+- **SSH-Zugang eingerichtet:** `Terminal & SSH`-Add-on auf Port `22` mit Key `~/.ssh/id_ed25519_proxmox` freigeschaltet und Alias `ssh ha` (`root@192.168.178.3`) in `~/.ssh/config` + [`docs/01-homeassistant.md`](./docs/01-homeassistant.md) hinterlegt.
+- **Sungrow Wallbox (`AC011E-01`) via Modbus `slave: 3` eingebunden:** Auf `192.168.178.189:502` Register `21307` (Ladeleistung), `21299` (Gesamtenergie), `21309` (Aktuelle Ladung) & `21316` (Status) in `/homeassistant/packages/sungrow_solar.yaml` ergänzt (Backup `.bak.20261211`).
+- **Solar-vs.-Netz-Aufteilung & Monats-/Jahres-Zähler:** Neues Package `/homeassistant/packages/sungrow_wallbox.yaml` (Template-Sensoren, Riemann-Integrale in `kWh`, `utility_meter` für Heute/Monat/Jahr) und neuen Reiter **„Wallbox“** (Live + Monats-Balkendiagramm) im Dashboard `lovelace.sonne_solar` ergänzt (`ha core check` bestanden).
+- **Uptime Kuma erweitert:** `LXC 104` (Pi-hole), `LXC 105` (Paperless) und `LXC 107` (Immich) ergänzt – alle 7 Monitore `200 - OK`.
+
+### Migration: Pi-hole → `LXC 104` (`192.168.178.4`)
+- **`LXC 104` (`pihole`) angelegt:** Unprivileged Debian 12, `512 MB` RAM, `256 MB` Swap, 2 vCPUs, `8 GB` Disk auf `local-lvm`, feste IP `192.168.178.4/24`, `onboot=1`, `startup order=1`.
+- **Pi-hole v6 (`Core v6.6`, `Web v6.6.1`, `FTL v6.9`) installiert & Teleporter-Backup eingespielt:** `pihole.toml` (inkl. Web-Passwort-Hash), 2 Gruppen (`Default` + `ungefiltert`), 4 Clients (`ipad markus`, `ipad markus pri`, `ipadmarkus 10724`, `iphone 16 pro`) & StevenBlack-Adlist (`87.680` geblockte Domains) sauber übernommen.
+- **Verifiziert & Cutover abgeschlossen:** `dig @192.168.178.4 heise.de` → `193.99.144.80`, `doubleclick.net` → `0.0.0.0`, `fritz.box` → `192.168.178.1` (Conditional Forwarding `true,192.168.178.0/24,192.168.178.1,fritz.box` aktiviert); lokaler DNS-Server in der Fritz!Box auf `192.168.178.4` umgestellt und neu gestartet.
+
+---
+
 ## 2026-12-10
 
 ### Geändert & Dokumentation

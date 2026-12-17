@@ -23,24 +23,24 @@
 - [x] **Beszel Hub** (`v0.21.2`) nativ per Homebrew + LaunchAgent (`de.homelab.beszel`) eingerichtet → `http://192.168.178.116:8090` *(Daten: `~/.local/share/beszel`, Logs: `~/Library/Logs/beszel.log`)*
 - [x] **Uptime Kuma** (`v2.5.12`) nativ per Node + LaunchAgent (`de.homelab.uptime-kuma`) eingerichtet → `http://192.168.178.116:3001` *(Daten: `~/.local/share/uptime-kuma`, Logs: `~/Library/Logs/uptime-kuma.log`)*
 - [x] **Beszel** Admin-Konto, `ntfy`-Webhook, Status-Alarm und **`beszel-agent` (`v0.21.2`) auf `pve1`** (Port `45876`, systemd-Service) eingerichtet & verifiziert (`pve1` = `up`)
-- [x] **Uptime Kuma** Admin-Konto, `ntfy`-Alarm (`iPhone (ntfy)`) und 4 HTTP-Monitore (`pve1:8006`, `VM 103 :80`, `LXC 106 :8096`, `LXC 108 :13378`) eingerichtet *(Zugangsdaten & `ntfy`-Topic im Passwortmanager sichern + Topic in der iOS-App `ntfy` abonnieren)*
+- [x] **Uptime Kuma** Admin-Konto, `ntfy`-Alarm (`iPhone (ntfy)`) und alle 7 HTTP-Monitore (`pve1:8006`, `VM 103 :80`, `LXC 104 :80`, `LXC 105 :28226`, `LXC 106 :8096`, `LXC 107 :2283`, `LXC 108 :13378`) eingerichtet & alle `200/302 OK`
 
 ---
 
-## 2. Kleine offene Punkte an laufenden Stacks
-- [x] **Home Assistant (`http://homeassistant.local` / `http://192.168.178.3`):** Grundkonfiguration & gewünschte Smart-Home-Integrationen abschließen *(ausgelagert / wird in separatem Chat erledigt)*
+## 2. Kleine offene Punkte an laufenden Stacks *(erledigt)*
+- [x] **Home Assistant (`http://homeassistant.local` / `http://192.168.178.3`, `ssh ha`):** Grundkonfiguration & Smart-Home-Integrationen *(separater Chat)* + **Sungrow Wallbox (`AC011E-01`, Modbus `slave: 3`)**, Solar-vs.-Netz-Aufteilung, Monats-/Jahres-Zähler & Reiter **„Wallbox“** im Solar-Dashboard eingerichtet (`11.12.2026`)
 - [x] **Jellyfin (`http://192.168.178.6:8096`):** Im Dashboard → *Bibliotheken* die alte Bibliothek „Hörbücher“ entfernt *(Hörbücher laufen jetzt auf `LXC 108` Audiobookshelf)*
 
 ---
 
-## 3. Migration: Pi-hole → `LXC 104` (`192.168.178.4`) *(Phase 1)*
+## 3. Migration: Pi-hole → `LXC 104` (`192.168.178.4`) *(erledigt am `11.12.2026`)*
 > Details & Recovery: [`docs/02-pihole.md`](./docs/02-pihole.md)
 
-- [ ] Bestandsaufnahme auf dem zweiten Raspberry Pi (aktuelle IP, Upstream-DNS, lokale DNS-Einträge) & **Teleporter-Backup** exportieren
-- [ ] **LXC 104** anlegen (Debian 12, `512 MB` RAM, `8 GB` Disk auf `local-lvm`, feste IP `192.168.178.4/24`, `onboot=1`)
-- [ ] Pi-hole installieren & Teleporter-Backup einspielen
-- [ ] DNS-Auflösung testen (`dig @192.168.178.4`) und DNS-Fallback für Wartungsfenster festlegen
-- [ ] Lokalen DNS-Server in der Fritz!Box auf `192.168.178.4` umstellen & alten Pi-hole-Raspi abschalten/als Reserve behalten
+- [x] Bestandsaufnahme auf dem zweiten Raspberry Pi (`192.168.178.20`) & **Teleporter-Backup** (`pi-hole_pihole_teleporter_2026-12-11_11-01-35_CET.zip`) exportiert
+- [x] **LXC 104** angelegt (Debian 12, `512 MB` RAM, 2 Kerne, `8 GB` Disk auf `local-lvm`, feste IP `192.168.178.4/24`, `onboot=1`, Boot-Priorität `order=1`)
+- [x] Pi-hole (`v6.6` / Web `v6.6.1` / FTL `v6.9`) installiert & Teleporter-Backup inkl. `pihole.toml` (Web-Passwort), 2 Gruppen (`Default` + `ungefiltert`), 4 Clients & `87.680` Gravity-Domains eingespielt
+- [x] DNS-Auflösung & Adblocking live getestet (`dig @192.168.178.4 heise.de` → `193.99.144.80`, `doubleclick.net` → `0.0.0.0`, Web-UI `http://192.168.178.4/admin` erreichbar)
+- [x] Lokalen DNS-Server in der Fritz!Box von `1.1.1.1` auf `192.168.178.4` umgestellt, Conditional Forwarding (`192.168.178.0/24` → `192.168.178.1`, `fritz.box`) aktiviert & Fritz!Box neu gestartet *(alter Pi-hole-Raspi `192.168.178.20` als Reserve)*
 
 ---
 

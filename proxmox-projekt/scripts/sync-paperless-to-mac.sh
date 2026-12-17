@@ -1,17 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# ==============================================================================
+# sync-paperless-to-mac.sh
+# Version:  1.1.0 (2026-12-15)
+# Doku:     ~/Documents/git-markus/proxmox-projekt/docs/03-paperless.md
+# History:  ~/Documents/git-markus/proxmox-projekt/CHANGELOG.md
+#           ~/Documents/git-markus/proxmox-projekt/docs/incident-history.md
+# Laufzeit: ~/Backups-Proxmox/scripts/sync-paperless-to-mac.sh
+#           (Kopie außerhalb von ~/Documents/ wegen macOS-TCC für launchd)
+# ==============================================================================
 # Tägliches Vollbackup von Paperless-ngx (LXC 105) auf den Mac mini:
 # 1. Paperless document_exporter -> /home/markus/paperless-ngx/export
 # 2. PostgreSQL-18-Dump (14 Tage Aufbewahrung)
 # 3. rsync von export/ und media/ (paperless-data)
 # 4. Sicherung von docker-compose.yml, docker-compose.env, .env & smb.conf
 
+SCRIPT_VERSION="1.1.0"
 DEST_BASE="${HOME}/Backups-Proxmox/paperless"
 TODAY="$(date '+%Y%m%d')"
 mkdir -p "${DEST_BASE}/db" "${DEST_BASE}/export" "${DEST_BASE}/media" "${DEST_BASE}/config"
 
-echo "=== [$(date '+%Y-%m-%d %H:%M:%S')] Starte Paperless-Backup von LXC 105 ==="
+echo "=== [$(date '+%Y-%m-%d %H:%M:%S')] Starte Paperless-Backup von LXC 105 (v${SCRIPT_VERSION}) ==="
 
 # 1. Paperless document_exporter im Container ausführen (mit --delete für sauberen Stand)
 ssh -o BatchMode=yes pve 'pct exec 105 -- bash -c "cd /home/markus/paperless-ngx && docker compose exec -T webserver document_exporter ../export --delete"'
